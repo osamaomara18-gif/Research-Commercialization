@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raqami Hub - TTO Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0D9488;
+            --primary-dark: #0F766E;
+            --primary-light: #14B8A6;
+            --accent: #F59E0B;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --info: #3B82F6;
+            --purple: #8B5CF6;
+            --bg-primary: #F8FAFC;
+            --bg-secondary: #FFFFFF;
+            --bg-sidebar: #0F172A;
+            --text-primary: #1E293B;
+            --text-secondary: #64748B;
+            --text-light: #94A3B8;
+            --border: #E2E8F0;
+            --shadow: 0 1px 3px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+            --radius: 12px;
+            --radius-sm: 8px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-primary); color: var(--text-primary); }
+        .app { display: flex; min-height: 100vh; }
+        
+        /* Sidebar */
+        .sidebar { width: 260px; background: var(--bg-sidebar); color: #fff; position: fixed; height: 100vh; overflow-y: auto; z-index: 100; }
+        .sidebar::-webkit-scrollbar { width: 4px; }
+        .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 2px; }
+        .sidebar-header { padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 12px; }
+        .logo { width: 40px; height: 40px; background: linear-gradient(135deg, var(--primary), var(--primary-light)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; }
+        .brand { font-size: 18px; font-weight: 700; }
+        .brand span { color: var(--primary-light); }
+        .nav { padding: 12px 8px; }
+        .nav-section { margin-bottom: 4px; }
+        .nav-title { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: rgba(255,255,255,0.4); padding: 12px 12px 6px; }
+        .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 8px; cursor: pointer; color: rgba(255,255,255,0.7); font-size: 13px; font-weight: 500; margin-bottom: 2px; transition: all 0.2s; }
+        .nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+        .nav-item.active { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; box-shadow: 0 4px 12px rgba(13,148,136,0.4); }
+        .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+        .nav-badge { margin-left: auto; background: var(--accent); color: #000; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 10px; }
+        
+        /* Main */
+        .main { flex: 1; margin-left: 260px; }
+        .topbar { background: var(--bg-secondary); border-bottom: 1px solid var(--border); padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+        .breadcrumb { font-size: 13px; color: var(--text-secondary); }
+        .breadcrumb .current { color: var(--text-primary); font-weight: 600; }
+        .topbar-actions { display: flex; align-items: center; gap: 12px; }
+        .search { display: flex; align-items: center; gap: 8px; background: var(--bg-primary); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; width: 280px; }
+        .search input { border: none; background: none; outline: none; font-family: inherit; font-size: 13px; width: 100%; }
+        .search svg { color: var(--text-light); width: 16px; height: 16px; flex-shrink: 0; }
+        .icon-btn { width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-secondary); cursor: pointer; display: flex; align-items: center; justify-content: center; position: relative; }
+        .icon-btn:hover { border-color: var(--primary); color: var(--primary); }
+        .notif-dot { position: absolute; top: 6px; right: 6px; width: 6px; height: 6px; background: var(--danger); border-radius: 50%; }
+        .user { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 4px 10px; border-radius: 8px; }
+        .user:hover { background: var(--bg-primary); }
+        .avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--accent)); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; font-size: 12px; }
+        .user-info { text-align: left; }
+        .user-name { font-size: 13px; font-weight: 600; }
+        .user-role { font-size: 11px; color: var(--text-secondary); }
+        
+        /* Page */
+        .page { padding: 28px; display: none; animation: fadeIn 0.3s; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .page-header { margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; }
+        .page-title { font-size: 26px; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.5px; }
+        .page-subtitle { font-size: 14px; color: var(--text-secondary); }
+        
+        /* Stats */
+        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 24px; }
+        .stats-5 { grid-template-columns: repeat(5, 1fr); }
+        .stat { background: var(--bg-secondary); border-radius: var(--radius); padding: 20px; border: 1px solid var(--border); transition: all 0.2s; }
+        .stat:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+        .stat-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .stat-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+        .stat-icon.primary { background: rgba(13,148,136,0.1); color: var(--primary); }
+        .stat-icon.accent { background: rgba(245,158,11,0.1); color: var(--accent); }
+        .stat-icon.success { background: rgba(16,185,129,0.1); color: var(--success); }
+        .stat-icon.info { background: rgba(59,130,246,0.1); color: var(--info); }
+        .stat-icon.danger { background: rgba(239,68,68,0.1); color: var(--danger); }
+        .stat-icon.purple { background: rgba(139,92,246,0.1); color: var(--purple); }
+        .stat-trend { font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 2px; }
+        .stat-trend.up { color: var(--success); }
+        .stat-trend.down { color: var(--danger); }
+        .stat-value { font-size: 28px; font-weight: 800; font-family: 'Space Mono', monospace; margin-bottom: 4px; }
+        .stat-label { font-size: 13px; color: var(--text-secondary); }
+        
+        /* Cards */
+        .card { background: var(--bg-secondary); border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; }
+        .card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+        .card-title { font-size: 15px; font-weight: 700; }
+        .card-body { padding: 20px; }
+        
+        /* Grid */
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 20px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 20px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 20px; }
+        
+        /* Tables */
+        .table { width: 100%; border-collapse: collapse; }
+        .table th { text-align: left; padding: 10px 14px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-secondary); background: var(--bg-primary); border-bottom: 1px solid var(--border); }
+        .table td { padding: 14px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
+        .table tr:hover { background: var(--bg-primary); }
+        .table tr:last-child td { border-bottom: none; }
+        
+        /* Badges */
+        .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+        .badge.pending { background: rgba(245,158,11,0.1); color: var(--warning); }
+        .badge.active, .badge.approved { background: rgba(16,185,129,0.1); color: var(--success); }
+        .badge.review { background: rgba(59,130,246,0.1); color: var(--info); }
+        .badge.declined, .badge.expired { background: rgba(239,68,68,0.1); color: var(--danger); }
+        .badge.draft { background: rgba(100,116,139,0.1); color: var(--text-secondary); }
+        .badge.licensed { background: rgba(13,148,136,0.1); color: var(--primary); }
+        .badge.negotiation { background: rgba(168,85,247,0.1); color: #A855F7; }
+        .badge.available { background: rgba(16,185,129,0.1); color: var(--success); }
+        .badge.maintenance { background: rgba(245,158,11,0.1); color: var(--warning); }
+        .badge.booked { background: rgba(59,130,246,0.1); color: var(--info); }
+        
+        /* Buttons */
+        .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 8px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; white-space: nowrap; }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; box-shadow: 0 4px 12px rgba(13,148,136,0.3); }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(13,148,136,0.4); }
+        .btn-secondary { background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border); }
+        .btn-secondary:hover { border-color: var(--primary); color: var(--primary); }
+        .btn-sm { padding: 6px 10px; font-size: 12px; }
+        .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+        
+        /* Tabs */
+        .tabs { display: flex; gap: 4px; background: var(--bg-primary); padding: 4px; border-radius: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tab { padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; color: var(--text-secondary); border: none; background: none; transition: all 0.2s; white-space: nowrap; }
+        .tab:hover { color: var(--text-primary); }
+        .tab.active { background: var(--bg-secondary); color: var(--primary); box-shadow: var(--shadow); }
+        
+        /* Sector Tags */
+        .sector { display: inline-flex; padding: 3px 8px; border-radius: 4px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .sector.energy { background: #FEF3C7; color: #92400E; }
+        .sector.health { background: #DCFCE7; color: #166534; }
+        .sector.ai { background: #E0E7FF; color: #3730A3; }
+        .sector.space { background: #1E293B; color: #fff; }
+        .sector.water { background: #CFFAFE; color: #0E7490; }
+        .sector.materials { background: #FEE2E2; color: #991B1B; }
+        .sector.cyber { background: #F3E8FF; color: #7C3AED; }
+        .sector.agri { background: #D1FAE5; color: #065F46; }
+        
+        /* Progress */
+        .progress { height: 6px; background: var(--bg-primary); border-radius: 3px; overflow: hidden; }
+        .progress-fill { height: 100%; border-radius: 3px; transition: width 0.5s; }
+        .progress-fill.primary { background: var(--primary); }
+        .progress-fill.success { background: var(--success); }
+        .progress-fill.warning { background: var(--warning); }
+        .progress-fill.danger { background: var(--danger); }
+        .progress-fill.info { background: var(--info); }
+        .progress-fill.purple { background: var(--purple); }
+        
+        /* Tech Card */
+        .tech-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; transition: all 0.2s; }
+        .tech-card:hover { box-shadow: var(--shadow-lg); border-color: var(--primary); }
+        .tech-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+        .tech-id { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--primary); font-weight: 600; }
+        .tech-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+        .tech-desc { font-size: 12px; color: var(--text-secondary); margin-bottom: 10px; line-height: 1.5; }
+        .tech-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+        .tech-meta-item { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text-secondary); }
+        .tech-meta-item svg { width: 12px; height: 12px; }
+        
+        /* Activity */
+        .activity { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+        .activity:last-child { border-bottom: none; }
+        .activity-icon { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .activity-icon svg { width: 16px; height: 16px; }
+        .activity-content { flex: 1; min-width: 0; }
+        .activity-title { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+        .activity-time { font-size: 11px; color: var(--text-secondary); }
+        
+        /* Form */
+        .form-group { margin-bottom: 16px; }
+        .form-label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+        .form-input { width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; font-family: inherit; font-size: 13px; transition: all 0.2s; }
+        .form-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(13,148,136,0.1); }
+        .form-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 36px; cursor: pointer; }
+        
+        /* Timeline */
+        .timeline { position: relative; padding-left: 20px; }
+        .timeline::before { content: ''; position: absolute; left: 6px; top: 0; bottom: 0; width: 2px; background: var(--border); }
+        .timeline-item { position: relative; padding-bottom: 18px; }
+        .timeline-item:last-child { padding-bottom: 0; }
+        .timeline-item::before { content: ''; position: absolute; left: -20px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg-secondary); border: 2px solid var(--primary); }
+        .timeline-date { font-size: 11px; color: var(--text-secondary); margin-bottom: 2px; }
+        .timeline-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+        .timeline-desc { font-size: 12px; color: var(--text-secondary); }
+        
+        /* Chart bars */
+        .chart-bars { display: flex; align-items: flex-end; justify-content: space-around; height: 160px; padding: 0 10px; }
+        .chart-bar { width: 28px; border-radius: 4px 4px 0 0; transition: height 0.5s; }
+        .chart-bar-label { font-size: 10px; text-align: center; margin-top: 6px; color: var(--text-secondary); }
+        
+        /* Mini Chart */
+        .mini-chart { display: flex; align-items: flex-end; gap: 3px; height: 40px; }
+        .mini-bar { width: 8px; border-radius: 2px; background: var(--primary); opacity: 0.7; }
+        .mini-bar:last-child { opacity: 1; background: var(--primary-light); }
+        
+        /* Alert Box */
+        .alert { padding: 14px 18px; border-radius: 10px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
+        .alert-warning { background: linear-gradient(135deg, rgba(245,158,11,0.1), rgba(245,158,11,0.05)); border: 1px solid rgba(245,158,11,0.2); }
+        .alert-success { background: linear-gradient(135deg, rgba(16,185,129,0.1), rgba(16,185,129,0.05)); border: 1px solid rgba(16,185,129,0.2); }
+        .alert-info { background: linear-gradient(135deg, rgba(59,130,246,0.1), rgba(59,130,246,0.05)); border: 1px solid rgba(59,130,246,0.2); }
+        .alert-icon { width: 20px; height: 20px; flex-shrink: 0; }
+        .alert-text { font-size: 13px; flex: 1; }
+        
+        /* Quick Actions */
+        .quick-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+        .quick-action { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; text-align: center; cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden; }
+        .quick-action::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--primary), var(--primary-light)); opacity: 0; transition: opacity 0.2s; }
+        .quick-action:hover { border-color: var(--primary); box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+        .quick-action:hover::before { opacity: 1; }
+        .quick-action-icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
+        .quick-action-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+        .quick-action-desc { font-size: 11px; color: var(--text-secondary); }
+        
+        /* Investor Card */
+        .investor { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; display: flex; align-items: center; gap: 14px; transition: all 0.2s; }
+        .investor:hover { box-shadow: var(--shadow-lg); }
+        .investor-logo { width: 48px; height: 48px; border-radius: 10px; background: var(--bg-primary); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; color: var(--primary); flex-shrink: 0; }
+        .investor-name { font-size: 14px; font-weight: 700; }
+        .investor-type { font-size: 12px; color: var(--text-secondary); }
+        .investor-focus { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+        
+        /* Startup Card */
+        .startup { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; border-left: 4px solid var(--primary); }
+        .startup-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+        .startup-name { font-size: 16px; font-weight: 700; margin-bottom: 2px; }
+        .startup-desc { font-size: 12px; color: var(--text-secondary); }
+        .startup-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+        .startup-stat-label { font-size: 11px; color: var(--text-secondary); }
+        .startup-stat-value { font-weight: 600; font-size: 13px; }
+        
+        /* Researcher Card */
+        .researcher-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; text-align: center; transition: all 0.2s; }
+        .researcher-card:hover { box-shadow: var(--shadow-lg); }
+        .researcher-avatar { width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--info)); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; font-size: 20px; margin: 0 auto 12px; }
+        .researcher-name { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+        .researcher-title { font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+        .researcher-dept { font-size: 11px; color: var(--primary); font-weight: 600; margin-bottom: 12px; }
+        .researcher-stats { display: flex; justify-content: center; gap: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+        .researcher-stat { text-align: center; }
+        .researcher-stat-value { font-size: 16px; font-weight: 700; font-family: 'Space Mono', monospace; }
+        .researcher-stat-label { font-size: 10px; color: var(--text-secondary); }
+        
+        /* Equipment Card */
+        .equipment-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; transition: all 0.2s; }
+        .equipment-card:hover { box-shadow: var(--shadow-lg); }
+        .equipment-icon { width: 48px; height: 48px; border-radius: 10px; background: var(--bg-primary); display: flex; align-items: center; justify-content: center; margin-bottom: 12px; color: var(--primary); }
+        .equipment-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+        .equipment-location { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; }
+        .equipment-meta { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid var(--border); margin-top: 12px; }
+        .equipment-rate { font-size: 13px; font-weight: 600; color: var(--primary); }
+        
+        /* Marketplace Card */
+        .marketplace-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; transition: all 0.2s; }
+        .marketplace-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+        .marketplace-image { height: 100px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 32px; }
+        .marketplace-body { padding: 14px; }
+        .marketplace-title { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+        .marketplace-desc { font-size: 11px; color: var(--text-secondary); margin-bottom: 10px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .marketplace-footer { display: flex; justify-content: space-between; align-items: center; }
+        .marketplace-views { font-size: 11px; color: var(--text-secondary); }
+        
+        /* KPI Card */
+        .kpi { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; text-align: center; }
+        .kpi-icon { width: 48px; height: 48px; margin: 0 auto 12px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .kpi-value { font-size: 28px; font-weight: 800; font-family: 'Space Mono', monospace; margin-bottom: 4px; }
+        .kpi-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; }
+        .kpi-target { font-size: 11px; padding: 4px 10px; background: var(--bg-primary); border-radius: 20px; display: inline-block; }
+        
+        /* Donut Chart */
+        .donut-container { display: flex; align-items: center; gap: 24px; }
+        .donut { width: 120px; height: 120px; border-radius: 50%; background: conic-gradient(var(--primary) 0% 50%, var(--success) 50% 81%, var(--warning) 81% 94%, var(--info) 94% 100%); position: relative; flex-shrink: 0; }
+        .donut::before { content: ''; position: absolute; top: 25px; left: 25px; width: 70px; height: 70px; background: var(--bg-secondary); border-radius: 50%; }
+        .donut-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+        .donut-value { font-size: 18px; font-weight: 800; font-family: 'Space Mono', monospace; }
+        .donut-label { font-size: 9px; color: var(--text-secondary); }
+        .donut-legend { display: flex; flex-direction: column; gap: 6px; }
+        .legend-item { display: flex; align-items: center; gap: 8px; font-size: 11px; }
+        .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+        
+        /* Partner Logo */
+        .partner-logo { width: 40px; height: 40px; border-radius: 8px; background: var(--bg-primary); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; color: var(--primary); flex-shrink: 0; }
+        
+        /* Summary Row */
+        .summary-row { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+        .summary-row:last-child { border-bottom: none; }
+        .summary-rank { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; flex-shrink: 0; }
+        .summary-content { flex: 1; min-width: 0; }
+        .summary-title { font-size: 13px; font-weight: 600; }
+        .summary-subtitle { font-size: 11px; color: var(--text-secondary); }
+        .summary-value { font-weight: 700; font-family: 'Space Mono', monospace; }
+        
+        /* Responsive */
+        @media (max-width: 1400px) { .stats { grid-template-columns: repeat(2, 1fr); } .quick-actions { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 1200px) { .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 768px) { .sidebar { transform: translateX(-100%); } .main { margin-left: 0; } .stats, .grid-2, .grid-3, .grid-4, .quick-actions { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">R</div>
+                <div class="brand">Raqami<span>Hub</span></div>
+            </div>
+            <nav class="nav">
+                <div class="nav-section">
+                    <div class="nav-item active" data-page="dashboard">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                        Dashboard
+                    </div>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-title">Core</div>
+                    <div class="nav-item" data-page="disclosures">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
+                        Disclosures <span class="nav-badge">12</span>
+                    </div>
+                    <div class="nav-item" data-page="technologies">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4"/><path d="m6.343 6.343 2.828 2.828"/><path d="M2 12h4"/><path d="m6.343 17.657 2.828-2.828"/><path d="M12 18v4"/><path d="m17.657 17.657-2.828-2.828"/><path d="M18 12h4"/><path d="m17.657 6.343-2.828 2.828"/></svg>
+                        Technologies
+                    </div>
+                    <div class="nav-item" data-page="ip-portfolio">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                        IP Portfolio
+                    </div>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-title">Commercial</div>
+                    <div class="nav-item" data-page="agreements">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/></svg>
+                        Agreements <span class="nav-badge">5</span>
+                    </div>
+                    <div class="nav-item" data-page="licensing">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><circle cx="4" cy="14" r="2"/><path d="M4 16v6"/></svg>
+                        Licensing
+                    </div>
+                    <div class="nav-item" data-page="financials">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        Financials
+                    </div>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-title">Ventures</div>
+                    <div class="nav-item" data-page="startups">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m8 17 4-4 4 4"/></svg>
+                        Startups & Spinouts
+                    </div>
+                    <div class="nav-item" data-page="investors">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        Investor Relations
+                    </div>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-title">Ecosystem</div>
+                    <div class="nav-item" data-page="partners">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+                        Industry Partners
+                    </div>
+                    <div class="nav-item" data-page="researchers">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" y1="11" x2="22" y2="11"/><line x1="19" y1="8" x2="19" y2="14"/></svg>
+                        Researchers
+                    </div>
+                    <div class="nav-item" data-page="equipment">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                        Equipment
+                    </div>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-title">Connect</div>
+                    <div class="nav-item" data-page="marketplace">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+                        Marketplace
+                    </div>
+                    <div class="nav-item" data-page="atrc">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                        ATRC Integration
+                    </div>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-title">Insights</div>
+                    <div class="nav-item" data-page="analytics">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                        Analytics
+                    </div>
+                    <div class="nav-item" data-page="vision2030">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                        Vision 2030 Tracker
+                    </div>
+                </div>
+                <div class="nav-section" style="margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.1);">
+                    <div class="nav-item" data-page="settings">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+                        Settings
+                    </div>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main">
+            <header class="topbar">
+                <div class="breadcrumb">Home / <span class="current" id="page-title">Dashboard</span></div>
+                <div class="topbar-actions">
+                    <div class="search">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                        <input type="text" placeholder="Search technologies, patents, researchers...">
+                    </div>
+                    <button class="icon-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                        <span class="notif-dot"></span>
+                    </button>
+                    <div class="user">
+                        <div class="avatar">OA</div>
+                        <div class="user-info">
+                            <div class="user-name">Osama Al-Rashid</div>
+                            <div class="user-role">TTO Director</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ==================== ENHANCED DASHBOARD ==================== -->
+            <div class="page active" id="page-dashboard">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Dashboard</h1>
+                        <p class="page-subtitle">Khalifa University Technology Transfer Office • Q4 2025</p>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-secondary">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            Export Report
+                        </button>
+                        <button class="btn btn-primary">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M12 5v14M5 12h14"/></svg>
+                            New Disclosure
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Alert -->
+                <div class="alert alert-warning">
+                    <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    <span class="alert-text"><strong>Action Required:</strong> 3 patent renewals due within 30 days • 2 license agreements pending signature • 1 MTA expiring next week</span>
+                    <button class="btn btn-sm btn-secondary">Review All</button>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <div class="quick-action">
+                        <div class="quick-action-icon" style="background:rgba(13,148,136,0.1);color:var(--primary);">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><path d="M12 5v14M5 12h14"/></svg>
+                        </div>
+                        <div class="quick-action-title">New Disclosure</div>
+                        <div class="quick-action-desc">Submit invention</div>
+                    </div>
+                    <div class="quick-action">
+                        <div class="quick-action-icon" style="background:rgba(59,130,246,0.1);color:var(--info);">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                        </div>
+                        <div class="quick-action-title">Prior Art Search</div>
+                        <div class="quick-action-desc">AI-powered analysis</div>
+                    </div>
+                    <div class="quick-action">
+                        <div class="quick-action-icon" style="background:rgba(16,185,129,0.1);color:var(--success);">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+                        </div>
+                        <div class="quick-action-title">Draft Agreement</div>
+                        <div class="quick-action-desc">NDA, MTA, License</div>
+                    </div>
+                    <div class="quick-action">
+                        <div class="quick-action-icon" style="background:rgba(245,158,11,0.1);color:var(--accent);">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                        </div>
+                        <div class="quick-action-title">Generate Report</div>
+                        <div class="quick-action-desc">AUTM, Custom</div>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-top">
+                            <div class="stat-icon primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M9 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg></div>
+                            <span class="stat-trend up">↑ 23%</span>
+                        </div>
+                        <div class="stat-value">147</div>
+                        <div class="stat-label">Total Disclosures</div>
+                        <div class="mini-chart" style="margin-top:12px;">
+                            <div class="mini-bar" style="height:15px;"></div>
+                            <div class="mini-bar" style="height:22px;"></div>
+                            <div class="mini-bar" style="height:18px;"></div>
+                            <div class="mini-bar" style="height:28px;"></div>
+                            <div class="mini-bar" style="height:25px;"></div>
+                            <div class="mini-bar" style="height:32px;"></div>
+                            <div class="mini-bar" style="height:35px;"></div>
+                            <div class="mini-bar" style="height:30px;"></div>
+                            <div class="mini-bar" style="height:38px;"></div>
+                            <div class="mini-bar" style="height:40px;"></div>
+                        </div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-top">
+                            <div class="stat-icon accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+                            <span class="stat-trend up">↑ 15%</span>
+                        </div>
+                        <div class="stat-value">89</div>
+                        <div class="stat-label">Active Patents</div>
+                        <div style="margin-top:12px;display:flex;gap:8px;">
+                            <span style="font-size:11px;padding:3px 8px;background:rgba(16,185,129,0.1);color:var(--success);border-radius:10px;font-weight:600;">52 Granted</span>
+                            <span style="font-size:11px;padding:3px 8px;background:rgba(245,158,11,0.1);color:var(--warning);border-radius:10px;font-weight:600;">37 Pending</span>
+                        </div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-top">
+                            <div class="stat-icon success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><circle cx="4" cy="14" r="2"/><path d="M4 16v6"/></svg></div>
+                            <span class="stat-trend up">↑ 31%</span>
+                        </div>
+                        <div class="stat-value">34</div>
+                        <div class="stat-label">Active Licenses</div>
+                        <div style="margin-top:12px;display:flex;gap:8px;">
+                            <span style="font-size:11px;padding:3px 8px;background:rgba(13,148,136,0.1);color:var(--primary);border-radius:10px;font-weight:600;">18 Exclusive</span>
+                            <span style="font-size:11px;padding:3px 8px;background:var(--bg-primary);color:var(--text-secondary);border-radius:10px;font-weight:600;">16 Non-Excl.</span>
+                        </div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-top">
+                            <div class="stat-icon info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+                            <span class="stat-trend up">↑ 42%</span>
+                        </div>
+                        <div class="stat-value">4.2M</div>
+                        <div class="stat-label">Revenue YTD (AED)</div>
+                        <div style="margin-top:8px;">
+                            <div class="progress" style="height:4px;"><div class="progress-fill success" style="width:70%;"></div></div>
+                            <div style="font-size:10px;color:var(--text-secondary);margin-top:4px;">70% of AED 6M target</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Grid -->
+                <div class="grid-2">
+                    <!-- Recent Disclosures -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Recent Disclosures</h3>
+                            <button class="btn btn-secondary btn-sm">View All</button>
+                        </div>
+                        <table class="table">
+                            <thead><tr><th>ID</th><th>Title</th><th>Inventor</th><th>AI Score</th><th>Status</th></tr></thead>
+                            <tbody>
+                                <tr><td><span style="font-family:'Space Mono';color:var(--primary);font-size:11px;">KU-2024-089</span></td><td style="font-weight:600;">AI-Powered Water Desalination</td><td>Dr. Ahmed Hassan</td><td><span style="color:var(--success);font-weight:700;">92</span></td><td><span class="badge review">Review</span></td></tr>
+                                <tr><td><span style="font-family:'Space Mono';color:var(--primary);font-size:11px;">KU-2024-088</span></td><td style="font-weight:600;">Solar-Thermal Energy Storage</td><td>Dr. Fatima Al-Mansoori</td><td><span style="color:var(--success);font-weight:700;">88</span></td><td><span class="badge approved">Approved</span></td></tr>
+                                <tr><td><span style="font-family:'Space Mono';color:var(--primary);font-size:11px;">KU-2024-087</span></td><td style="font-weight:600;">Quantum-Resistant Encryption</td><td>Prof. Mohammed Al-Hashimi</td><td><span style="color:var(--warning);font-weight:700;">75</span></td><td><span class="badge pending">Pending</span></td></tr>
+                                <tr><td><span style="font-family:'Space Mono';color:var(--primary);font-size:11px;">KU-2024-086</span></td><td style="font-weight:600;">Biodegradable Medical Polymer</td><td>Dr. Sara Al-Dhaheri</td><td><span style="color:var(--success);font-weight:700;">95</span></td><td><span class="badge approved">Approved</span></td></tr>
+                                <tr><td><span style="font-family:'Space Mono';color:var(--primary);font-size:11px;">KU-2024-085</span></td><td style="font-weight:600;">Autonomous Drone Navigation</td><td>Dr. Khalid Al-Nuaimi</td><td><span style="color:var(--success);font-weight:700;">81</span></td><td><span class="badge review">Review</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Activity Feed -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Recent Activity</h3>
+                            <span style="font-size:11px;color:var(--text-secondary);">Last 7 days</span>
+                        </div>
+                        <div class="card-body" style="padding:0 20px;">
+                            <div class="activity">
+                                <div class="activity-icon" style="background:rgba(16,185,129,0.1);color:var(--success);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg></div>
+                                <div class="activity-content"><div class="activity-title">License agreement signed with <strong>ADNOC R&D</strong></div><div class="activity-time">2 hours ago • AED 1.2M annual</div></div>
+                            </div>
+                            <div class="activity">
+                                <div class="activity-icon" style="background:rgba(59,130,246,0.1);color:var(--info);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+                                <div class="activity-content"><div class="activity-title">New disclosure submitted: <strong>AI Water Desalination</strong></div><div class="activity-time">5 hours ago • Dr. Ahmed Hassan</div></div>
+                            </div>
+                            <div class="activity">
+                                <div class="activity-icon" style="background:rgba(245,158,11,0.1);color:var(--warning);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+                                <div class="activity-content"><div class="activity-title">Patent renewal due: <strong>US11234567</strong></div><div class="activity-time">1 day ago • Solar Energy Storage</div></div>
+                            </div>
+                            <div class="activity">
+                                <div class="activity-icon" style="background:rgba(139,92,246,0.1);color:var(--purple);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+                                <div class="activity-content"><div class="activity-title">New partner registered: <strong>Etisalat Digital Labs</strong></div><div class="activity-time">2 days ago • Quantum Computing Focus</div></div>
+                            </div>
+                            <div class="activity">
+                                <div class="activity-icon" style="background:rgba(13,148,136,0.1);color:var(--primary);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+                                <div class="activity-content"><div class="activity-title">Royalty payment processed: <strong>DEWA</strong></div><div class="activity-time">3 days ago • AED 340,000</div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Grid -->
+                <div class="grid-3">
+                    <!-- Pipeline -->
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">Pipeline by Stage</h3></div>
+                        <div class="card-body">
+                            <div style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;"><span>Disclosure</span><span style="font-weight:600;">47</span></div><div class="progress"><div class="progress-fill primary" style="width:75%;"></div></div></div>
+                            <div style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;"><span>Patent Filed</span><span style="font-weight:600;">32</span></div><div class="progress"><div class="progress-fill info" style="width:55%;"></div></div></div>
+                            <div style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;"><span>Patent Granted</span><span style="font-weight:600;">28</span></div><div class="progress"><div class="progress-fill success" style="width:45%;"></div></div></div>
+                            <div style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;"><span>In Negotiation</span><span style="font-weight:600;">12</span></div><div class="progress"><div class="progress-fill warning" style="width:20%;"></div></div></div>
+                            <div><div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;"><span>Licensed</span><span style="font-weight:600;">18</span></div><div class="progress"><div class="progress-fill purple" style="width:30%;"></div></div></div>
+                        </div>
+                    </div>
+
+                    <!-- By Sector -->
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">Technologies by Sector</h3></div>
+                        <div class="card-body">
+                            <div class="chart-bars">
+                                <div style="text-align:center;"><div class="chart-bar" style="height:120px;background:linear-gradient(to top,var(--primary),var(--primary-light));"></div><div class="chart-bar-label">Energy</div></div>
+                                <div style="text-align:center;"><div class="chart-bar" style="height:90px;background:linear-gradient(to top,#10B981,#34D399);"></div><div class="chart-bar-label">Health</div></div>
+                                <div style="text-align:center;"><div class="chart-bar" style="height:100px;background:linear-gradient(to top,#3B82F6,#60A5FA);"></div><div class="chart-bar-label">AI</div></div>
+                                <div style="text-align:center;"><div class="chart-bar" style="height:60px;background:linear-gradient(to top,#8B5CF6,#A78BFA);"></div><div class="chart-bar-label">Space</div></div>
+                                <div style="text-align:center;"><div class="chart-bar" style="height:50px;background:linear-gradient(to top,#06B6D4,#22D3EE);"></div><div class="chart-bar-label">Water</div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Deadlines -->
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">Upcoming Deadlines</h3></div>
+                        <div class="card-body">
+                            <div class="timeline">
+                                <div class="timeline-item"><div class="timeline-date" style="color:var(--danger);font-weight:600;">Dec 28, 2025</div><div class="timeline-title">Patent Renewal - US11234567</div><div class="timeline-desc">Solar panel technology</div></div>
+                                <div class="timeline-item"><div class="timeline-date">Jan 5, 2026</div><div class="timeline-title">License Review - ADNOC</div><div class="timeline-desc">Annual compliance</div></div>
+                                <div class="timeline-item"><div class="timeline-date">Jan 15, 2026</div><div class="timeline-title">MTA Expiry - KAUST</div><div class="timeline-desc">Material transfer</div></div>
+                                <div class="timeline-item"><div class="timeline-date">Jan 22, 2026</div><div class="timeline-title">NDA Renewal - Etisalat</div><div class="timeline-desc">Quantum encryption</div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top Technologies & Metrics -->
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">Top Performing Technologies</h3></div>
+                        <div class="card-body" style="padding:0;">
+                            <div class="summary-row" style="padding:16px 20px;">
+                                <div class="summary-rank" style="background:linear-gradient(135deg,#FFD700,#FFA500);color:#fff;">1</div>
+                                <div class="summary-content"><div class="summary-title">Solar-Thermal Energy Storage</div><div class="summary-subtitle">Dr. Fatima Al-Mansoori • Licensed to ADNOC</div></div>
+                                <div class="summary-value" style="color:var(--success);">AED 1.2M</div>
+                            </div>
+                            <div class="summary-row" style="padding:16px 20px;">
+                                <div class="summary-rank" style="background:linear-gradient(135deg,#C0C0C0,#A0A0A0);color:#fff;">2</div>
+                                <div class="summary-content"><div class="summary-title">Smart Grid Optimization Platform</div><div class="summary-subtitle">Dr. Layla Ibrahim • Licensed to DEWA</div></div>
+                                <div class="summary-value" style="color:var(--success);">AED 850K</div>
+                            </div>
+                            <div class="summary-row" style="padding:16px 20px;">
+                                <div class="summary-rank" style="background:linear-gradient(135deg,#CD7F32,#B87333);color:#fff;">3</div>
+                                <div class="summary-content"><div class="summary-title">AI Water Desalination Membrane</div><div class="summary-subtitle">Dr. Ahmed Hassan • Licensed to TAQA</div></div>
+                                <div class="summary-value" style="color:var(--success);">AED 650K</div>
+                            </div>
+                            <div class="summary-row" style="padding:16px 20px;">
+                                <div class="summary-rank" style="background:var(--bg-primary);color:var(--text-secondary);">4</div>
+                                <div class="summary-content"><div class="summary-title">Biodegradable Medical Polymer</div><div class="summary-subtitle">Dr. Sara Al-Dhaheri • Licensed to G42</div></div>
+                                <div class="summary-value" style="color:var(--success);">AED 500K</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">Key Performance Indicators</h3></div>
+                        <div class="card-body">
+                            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px;">
+                                <div style="text-align:center;padding:18px;background:linear-gradient(135deg,rgba(13,148,136,0.1),rgba(13,148,136,0.05));border-radius:12px;border:1px solid rgba(13,148,136,0.1);">
+                                    <div style="font-size:28px;font-weight:800;font-family:'Space Mono';color:var(--primary);">67%</div>
+                                    <div style="font-size:11px;color:var(--text-secondary);margin-top:4px;">Disclosure Approval Rate</div>
+                                    <div style="font-size:10px;color:var(--success);margin-top:2px;">↑ 5% vs last year</div>
+                                </div>
+                                <div style="text-align:center;padding:18px;background:linear-gradient(135deg,rgba(16,185,129,0.1),rgba(16,185,129,0.05));border-radius:12px;border:1px solid rgba(16,185,129,0.1);">
+                                    <div style="font-size:28px;font-weight:800;font-family:'Space Mono';color:var(--success);">14d</div>
+                                    <div style="font-size:11px;color:var(--text-secondary);margin-top:4px;">Avg. Review Time</div>
+                                    <div style="font-size:10px;color:var(--success);margin-top:2px;">↓ 3 days improved</div>
+                                </div>
+                                <div style="text-align:center;padding:18px;background:linear-gradient(135deg,rgba(245,158,11,0.1),rgba(245,158,11,0.05));border-radius:12px;border:1px solid rgba(245,158,11,0.1);">
+                                    <div style="font-size:28px;font-weight:800;font-family:'Space Mono';color:var(--accent);">42</div>
+                                    <div style="font-size:11px;color:var(--text-secondary);margin-top:4px;">Industry Partners</div>
+                                    <div style="font-size:10px;color:var(--success);margin-top:2px;">↑ 8 new this year</div>
+                                </div>
+                                <div style="text-align:center;padding:18px;background:linear-gradient(135deg,rgba(59,130,246,0.1),rgba(59,130,246,0.05));border-radius:12px;border:1px solid rgba(59,130,246,0.1);">
+                                    <div style="font-size:28px;font-weight:800;font-family:'Space Mono';color:var(--info);">12</div>
+                                    <div style="font-size:11px;color:var(--text-secondary);margin-top:4px;">Active Spinouts</div>
+                                    <div style="font-size:10px;color:var(--success);margin-top:2px;">AED 45M raised</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== DISCLOSURES PAGE ==================== -->
+            <div class="page" id="page-disclosures">
+                <div class="page-header">
+                    <div><h1 class="page-title">Invention Disclosures</h1><p class="page-subtitle">Manage and track invention disclosure submissions</p></div>
+                    <button class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M12 5v14M5 12h14"/></svg>New Disclosure</button>
+                </div>
+                <div class="tabs">
+                    <button class="tab active">All (147)</button>
+                    <button class="tab">Inbox (12)</button>
+                    <button class="tab">Under Evaluation (23)</button>
+                    <button class="tab">Approved (89)</button>
+                    <button class="tab">Declined (23)</button>
+                </div>
+                <div class="stats stats-5">
+                    <div class="stat"><div class="stat-value" style="font-size:22px;">12</div><div class="stat-label">New This Month</div></div>
+                    <div class="stat"><div class="stat-value" style="font-size:22px;">23</div><div class="stat-label">Under Evaluation</div></div>
+                    <div class="stat"><div class="stat-value" style="font-size:22px;">89</div><div class="stat-label">Approved</div></div>
+                    <div class="stat"><div class="stat-value" style="font-size:22px;">67%</div><div class="stat-label">Approval Rate</div></div>
+                    <div class="stat"><div class="stat-value" style="font-size:22px;">14d</div><div class="stat-label">Avg. Review</div></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">All Disclosures</h3>
+                        <div style="display:flex;gap:8px;">
+                            <select class="form-input form-select" style="width:130px;padding:8px 12px;"><option>All Sectors</option><option>Energy</option><option>Health</option><option>AI/ML</option><option>Water</option></select>
+                            <select class="form-input form-select" style="width:130px;padding:8px 12px;"><option>All Status</option><option>Pending</option><option>Review</option><option>Approved</option><option>Declined</option></select>
+                        </div>
+                    </div>
+                    <table class="table">
+                        <thead><tr><th>ID</th><th>Title</th><th>Lead Inventor</th><th>Department</th><th>Sector</th><th>Submitted</th><th>Status</th><th>AI Score</th><th>Actions</th></tr></thead>
+                        <tbody>
+                            <tr><td><span style="font-family:'Space Mono';color:var(--primary);font-size:11px;">KU-2024-089</span></td><td><strong>AI-Powered Water Desalination Membrane</strong></td><td>Dr. Ahmed Hassan</td><td>Chemical Eng.</td><td><span class="sector water">Water</span></td><td>Dec 20</td><td><span class="badge review">Review</span></td><td style="color:var(--success);font-weight:600;">92/100</td><td><button class="btn btn-secondary btn-sm">View</button></td></tr>
+                            <tr><td><span style="font-family:'Space Mono';color:var(--primary);font-size:11px;">KU-2024-088</span></td><td><strong>Solar-Thermal Energy Storage System</strong></td><td>Dr. Fatima Al-Mansoori</td><td>Mechanical Eng.</td><td><span class="sector energy">Energy</span></td><td>Dec 18</td><td><span class="badge approved">Approved</span></td><td style="color:var(--success);font-weight:600;">88/100</td><td><button class="btn btn-secondary btn-sm">View</button></td></tr>
+                            <tr><td><span style="font-family:'Space Mono';color:var(--primary);font-size:11px;">KU-2024-087</span></td><td><strong>Quantum-Resistant Encryption Protocol</strong></td><td>Prof. Mohammed Al-Hashimi</td><td>Computer Science</td><td><span class="sector cyber">Cyber</span></td><td>Dec 15</td><td><span class="badge pending">Pending</span></td><td style="color:var(--warning);font-weight:600;">75/100</td><td><button class="btn btn-secondary btn-sm">View</button></td></tr>
+                            <tr><td><span style="font-family:'Space Mono';color:var(--primary);font-size:11px;">KU-2024-086</span></td><td><strong>Biodegradable Polymer for Medical Implants</strong></td><td>Dr. Sara Al-Dhaheri</td><td>Biomedical Eng.</td><td><span class="sector health">Health</span></td><td>Dec 12</td><td><span class="badge approved">Approved</span></td><td style="color:var(--success);font-weight:600;">95/100</td><td><button class="btn btn-secondary btn-sm">View</button></td></tr>
+                            <tr><td><span style="font-family:'Space Mono';color:var(--primary);font-size:11px;">KU-2024-085</span></td><td><strong>Autonomous Drone Navigation for Oil Inspection</strong></td><td>Dr. Khalid Al-Nuaimi</td><td>Aerospace Eng.</td><td><span class="sector space">Aerospace</span></td><td>Dec 10</td><td><span class="badge review">Review</span></td><td style="color:var(--success);font-weight:600;">81/100</td><td><button class="btn btn-secondary btn-sm">View</button></td></tr>
+                            <tr><td><span style="font-family:'Space Mono';color:var(--primary);font-size:11px;">KU-2024-084</span></td><td><strong>Smart Grid Optimization Algorithm</strong></td><td>Dr. Layla Ibrahim</td><td>Electrical Eng.</td><td><span class="sector energy">Energy</span></td><td>Dec 8</td><td><span class="badge approved">Approved</span></td><td style="color:var(--success);font-weight:600;">89/100</td><td><button class="btn btn-secondary btn-sm">View</button></td></tr>
+                            <tr><td><span style="font-family:'Space Mono';color:var(--primary);font-size:11px;">KU-2024-083</span></td><td><strong>Nanoparticle Drug Delivery System</strong></td><td>Prof. Aisha Al-Kaabi</td><td>Pharmacy</td><td><span class="sector health">Health</span></td><td>Dec 5</td><td><span class="badge declined">Declined</span></td><td style="color:var(--danger);font-weight:600;">42/100</td><td><button class="btn btn-secondary btn-sm">View</button></td></tr>
+                            <tr><td><span style="font-family:'Space Mono';color:var(--primary);font-size:11px;">KU-2024-082</span></td><td><strong>Carbon Capture Catalyst</strong></td><td>Dr. Omar Al-Shamsi</td><td>Chemical Eng.</td><td><span class="sector energy">Energy</span></td><td>Dec 3</td><td><span class="badge approved">Approved</span></td><td style="color:var(--success);font-weight:600;">87/100</td><td><button class="btn btn-secondary btn-sm">View</button></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ==================== TECHNOLOGIES PAGE ==================== -->
+            <div class="page" id="page-technologies">
+                <div class="page-header">
+                    <div><h1 class="page-title">Technologies</h1><p class="page-subtitle">Manage technology portfolio from disclosure to commercialization</p></div>
+                    <div class="btn-group">
+                        <button class="btn btn-secondary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Export</button>
+                        <button class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>Publish to Marketplace</button>
+                    </div>
+                </div>
+                <div class="tabs">
+                    <button class="tab active">All (68)</button>
+                    <button class="tab">Early Stage (24)</button>
+                    <button class="tab">Prototype (18)</button>
+                    <button class="tab">Available (15)</button>
+                    <button class="tab">Licensed (11)</button>
+                </div>
+                <div class="grid-3">
+                    <div class="tech-card">
+                        <div class="tech-header"><span class="tech-id">TECH-2024-045</span><span class="badge active">Available</span></div>
+                        <h4 class="tech-title">AI-Powered Water Desalination Membrane</h4>
+                        <p class="tech-desc">Novel membrane using ML optimization for 40% improved efficiency in reverse osmosis desalination.</p>
+                        <span class="sector water">Water Tech</span>
+                        <div class="tech-meta">
+                            <span class="tech-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Dr. Ahmed Hassan</span>
+                            <span class="tech-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>TRL 6</span>
+                            <span class="tech-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>2 Patents</span>
+                        </div>
+                    </div>
+                    <div class="tech-card">
+                        <div class="tech-header"><span class="tech-id">TECH-2024-044</span><span class="badge licensed">Licensed</span></div>
+                        <h4 class="tech-title">Solar-Thermal Energy Storage System</h4>
+                        <p class="tech-desc">Molten salt storage enabling 24-hour solar availability with 95% efficiency retention.</p>
+                        <span class="sector energy">Clean Energy</span>
+                        <div class="tech-meta">
+                            <span class="tech-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Dr. Fatima Al-Mansoori</span>
+                            <span class="tech-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>TRL 8</span>
+                            <span class="tech-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>3 Patents</span>
+                        </div>
+                    </div>
+                    <div class="tech-card">
+                        <div class="tech-header"><span class="tech-id">TECH-2024-043</span><span class="badge negotiation">Negotiation</span></div>
+                        <h4 class="tech-title">Quantum-Resistant Encryption Protocol</h4>
+                        <p class="tech-desc">Post-quantum cryptographic protocol secure against both classical and quantum attacks.</p>
+                        <span class="sector cyber">Cybersecurity</span>
+                        <div class="tech-meta">
+                            <span class="tech-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Prof. Al-Hashimi</span>
+                            <span class="tech-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>TRL 5</span>
+                            <span class="tech-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>1 Patent</span>
+                        </div>
+                    </div>
+                    <div class="tech-card">
+                        <div class="tech-header"><span class="tech-id">TECH-2024-042</span><span class="badge active">Available</span></div>
+                        <h4 class="tech-title">Biodegradable Medical Polymer</h4>
+                        <p class="tech-desc">Self-dissolving polymer for temporary implants, eliminating removal surgery needs.</p>
+                        <span class="sector health">Healthcare</span>
+                        <div class="tech-meta">
+                            <span class="tech-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Dr. Sara Al-Dhaheri</span>
+                            <span class="tech-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>TRL 7</span>
+                            <span class="tech-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>4 Patents</span>
+                        </div>
+                    </div>
+                    <div class="tech-card">
+                        <div class="tech-header"><span class="tech-id">TECH-2024-041</span><span class="badge draft">Prototype</span></div>
+                        <h4 class="tech-title">Autonomous Drone Navigation System</h4>
+                        <p class="tech-desc">AI navigation for GPS-denied environments, ideal for oil infrastructure inspection.</p>
+                        <span class="sector space">Aerospace</span>
+                        <div class="tech-meta">
+                            <span class="tech-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Dr. Khalid Al-Nuaimi</span>
+                            <span class="tech-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>TRL 4</span>
+                            <span class="tech-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>1 Patent</span>
+                        </div>
+                    </div>
+                    <div class="tech-card">
+                        <div class="tech-header"><span class="tech-id">TECH-2024-040</span><span class="badge licensed">Licensed</span></div>
+                        <h4 class="tech-title">Smart Grid Optimization Platform</h4>
+                        <p class="tech-desc">ML platform for real-time grid distribution and load balancing optimization.</p>
+                        <span class="sector energy">Smart Grid</span>
+                        <div class="tech-meta">
+                            <span class="tech-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Dr. Layla Ibrahim</span>
+                            <span class="tech-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>TRL 9</span>
+                            <span class="tech-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>2 Patents</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== IP PORTFOLIO PAGE ==================== -->
+            <div class="page" id="page-ip-portfolio">
+                <div class="page-header">
+                    <div><h1 class="page-title">IP Portfolio</h1><p class="page-subtitle">Manage patents, trademarks, and intellectual property assets</p></div>
+                    <button class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M12 5v14M5 12h14"/></svg>New IP Asset</button>
+                </div>
+                <div class="tabs">
+                    <button class="tab active">All IP (127)</button>
+                    <button class="tab">Patents (89)</button>
+                    <button class="tab">Trademarks (23)</button>
+                    <button class="tab">Copyrights (12)</button>
+                    <button class="tab">Trade Secrets (3)</button>
+                </div>
+                <div class="stats">
+                    <div class="stat"><div class="stat-top"><div class="stat-icon primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div></div><div class="stat-value">89</div><div class="stat-label">Total Patents</div></div>
+                    <div class="stat"><div class="stat-top"><div class="stat-icon success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M20 6L9 17l-5-5"/></svg></div></div><div class="stat-value">52</div><div class="stat-label">Granted</div></div>
+                    <div class="stat"><div class="stat-top"><div class="stat-icon danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div></div><div class="stat-value">8</div><div class="stat-label">Renewals Due (30d)</div></div>
+                    <div class="stat"><div class="stat-top"><div class="stat-icon info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div></div><div class="stat-value">1.8M</div><div class="stat-label">Portfolio Value (AED)</div></div>
+                </div>
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">Patent Docket</h3><button class="btn btn-secondary btn-sm">View All</button></div>
+                        <table class="table">
+                            <thead><tr><th>Patent No.</th><th>Title</th><th>Jurisdiction</th><th>Status</th><th>Renewal</th></tr></thead>
+                            <tbody>
+                                <tr><td style="font-family:'Space Mono';font-size:11px;">US11,234,567</td><td>Solar Energy Storage</td><td>🇺🇸 USA</td><td><span class="badge active">Granted</span></td><td style="color:var(--danger);font-weight:600;">Dec 28</td></tr>
+                                <tr><td style="font-family:'Space Mono';font-size:11px;">EP3,456,789</td><td>AI Desalination</td><td>🇪🇺 Europe</td><td><span class="badge pending">Pending</span></td><td>-</td></tr>
+                                <tr><td style="font-family:'Space Mono';font-size:11px;">GCC/P/2024/123</td><td>Medical Polymer</td><td>🇦🇪 GCC</td><td><span class="badge active">Granted</span></td><td>Mar 15</td></tr>
+                                <tr><td style="font-family:'Space Mono';font-size:11px;">CN115,678,901</td><td>Grid Optimization</td><td>🇨🇳 China</td><td><span class="badge active">Granted</span></td><td>Jun 20</td></tr>
+                                <tr><td style="font-family:'Space Mono';font-size:11px;">JP2024-567890</td><td>Quantum Encryption</td><td>🇯🇵 Japan</td><td><span class="badge pending">Pending</span></td><td>-</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">Grace Period Calculator</h3></div>
+                        <div class="card-body">
+                            <div class="form-group"><label class="form-label">Jurisdiction</label><select class="form-input form-select"><option>United States (USPTO)</option><option>European Union (EPO)</option><option>GCC Patent Office</option><option>China (CNIPA)</option></select></div>
+                            <div class="form-group"><label class="form-label">Public Disclosure Date</label><input type="date" class="form-input" value="2025-06-15"></div>
+                            <div style="background:var(--bg-primary);padding:16px;border-radius:8px;margin-top:16px;">
+                                <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:13px;"><span style="color:var(--text-secondary);">Grace Period:</span><span style="font-weight:700;">12 months</span></div>
+                                <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:13px;"><span style="color:var(--text-secondary);">Filing Deadline:</span><span style="font-weight:700;color:var(--warning);">Jun 15, 2026</span></div>
+                                <div style="display:flex;justify-content:space-between;font-size:13px;"><span style="color:var(--text-secondary);">Days Remaining:</span><span style="font-weight:700;color:var(--success);">171 days</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">AI Prior Art Search</h3></div>
+                    <div class="card-body">
+                        <div class="form-group"><label class="form-label">Describe Your Invention</label><textarea class="form-input" rows="3" placeholder="Enter a detailed description of your invention for AI-powered prior art search..." style="resize:vertical;"></textarea></div>
+                        <div class="btn-group">
+                            <button class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>Search Prior Art</button>
+                            <button class="btn btn-secondary">Upload Disclosure Document</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== AGREEMENTS PAGE ==================== -->
+            <div class="page" id="page-agreements">
+                <div class="page-header">
+                    <div><h1 class="page-title">Agreements</h1><p class="page-subtitle">Manage contracts, NDAs, MTAs, and collaboration agreements</p></div>
+                    <button class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M12 5v14M5 12h14"/></svg>New Agreement</button>
+                </div>
+                <div class="tabs">
+                    <button class="tab active">All (156)</button>
+                    <button class="tab">NDAs (45)</button>
+                    <button class="tab">MTAs (32)</button>
+                    <button class="tab">CRADAs (18)</button>
+                    <button class="tab">Consulting (28)</button>
+                    <button class="tab">Sponsored (33)</button>
+                </div>
+                <div class="stats stats-5">
+                    <div class="stat"><div class="stat-value" style="font-size:22px;">5</div><div class="stat-label">Pending Signature</div></div>
+                    <div class="stat"><div class="stat-value" style="font-size:22px;">12</div><div class="stat-label">In Negotiation</div></div>
+                    <div class="stat"><div class="stat-value" style="font-size:22px;">134</div><div class="stat-label">Active</div></div>
+                    <div class="stat"><div class="stat-value" style="font-size:22px;">8</div><div class="stat-label">Expiring (30d)</div></div>
+                    <div class="stat"><div class="stat-value" style="font-size:22px;">3.2d</div><div class="stat-label">Avg. Turnaround</div></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">All Agreements</h3>
+                        <div style="display:flex;gap:8px;">
+                            <select class="form-input form-select" style="width:130px;padding:8px 12px;"><option>All Types</option><option>NDA</option><option>MTA</option><option>CRADA</option><option>License</option></select>
+                            <select class="form-input form-select" style="width:130px;padding:8px 12px;"><option>All Status</option><option>Active</option><option>Pending</option><option>Expired</option></select>
+                        </div>
+                    </div>
+                    <table class="table">
+                        <thead><tr><th>Agreement ID</th><th>Title</th><th>Partner</th><th>Type</th><th>Value</th><th>Start Date</th><th>End Date</th><th>Status</th><th>Actions</th></tr></thead>
+                        <tbody>
+                            <tr><td><span style="font-family:'Space Mono';color:var(--primary);font-size:11px;">AGR-2024-156</span></td><td><strong>Solar Storage License</strong></td><td>ADNOC R&D</td><td>License</td><td style="font-weight:600;">AED 1.2M</td><td>Dec 15, 2024</td><td>Dec 14, 2029</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary btn-sm">View</button></td></tr>
+                            <tr><td><span style="font-family:'Space Mono';color:var(--primary);font-size:11px;">AGR-2024-155</span></td><td><strong>Material Transfer - Nano</strong></td><td>KAUST</td><td>MTA</td><td style="font-weight:600;">-</td><td>Dec 10, 2024</td><td>Jun 10, 2025</td><td><span class="badge pending">Pending</span></td><td><button class="btn btn-secondary btn-sm">View</button></td></tr>
+                            <tr><td><span style="font-family:'Space Mono';color:var(--primary);font-size:11px;">AGR-2024-154</span></td><td><strong>Confidentiality Agreement</strong></td><td>Etisalat Digital Labs</td><td>NDA</td><td style="font-weight:600;">-</td><td>Dec 5, 2024</td><td>Dec 4, 2026</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary btn-sm">View</button></td></tr>
+                            <tr><td><span style="font-family:'Space Mono';color:var(--primary);font-size:11px;">AGR-2024-153</span></td><td><strong>Joint Research - AI Grid</strong></td><td>Mubadala Energy</td><td>CRADA</td><td style="font-weight:600;">AED 2.5M</td><td>Nov 20, 2024</td><td>Nov 19, 2027</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary btn-sm">View</button></td></tr>
+                            <tr><td><span style="font-family:'Space Mono';color:var(--primary);font-size:11px;">AGR-2024-152</span></td><td><strong>Technical Consulting</strong></td><td>DEWA</td><td>Consulting</td><td style="font-weight:600;">AED 450K</td><td>Nov 15, 2024</td><td>May 14, 2025</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary btn-sm">View</button></td></tr>
+                            <tr><td><span style="font-family:'Space Mono';color:var(--primary);font-size:11px;">AGR-2024-151</span></td><td><strong>Sponsored Research - Water</strong></td><td>TAQA</td><td>Sponsored</td><td style="font-weight:600;">AED 3.2M</td><td>Nov 1, 2024</td><td>Oct 31, 2027</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary btn-sm">View</button></td></tr>
+                            <tr><td><span style="font-family:'Space Mono';color:var(--primary);font-size:11px;">AGR-2024-150</span></td><td><strong>Healthcare IP License</strong></td><td>G42 Healthcare</td><td>License</td><td style="font-weight:600;">AED 800K</td><td>Oct 25, 2024</td><td>Oct 24, 2029</td><td><span class="badge pending">Signature</span></td><td><button class="btn btn-secondary btn-sm">View</button></td></tr>
+                            <tr><td><span style="font-family:'Space Mono';color:var(--primary);font-size:11px;">AGR-2024-149</span></td><td><strong>Materials NDA</strong></td><td>Emirates Steel</td><td>NDA</td><td style="font-weight:600;">-</td><td>Oct 20, 2024</td><td>Jan 19, 2025</td><td><span class="badge expired">Expiring</span></td><td><button class="btn btn-secondary btn-sm">View</button></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ==================== LICENSING PAGE ==================== -->
+            <div class="page" id="page-licensing">
+                <div class="page-header">
+                    <div><h1 class="page-title">Licensing</h1><p class="page-subtitle">Manage license deals, negotiations, and compliance</p></div>
+                    <button class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M12 5v14M5 12h14"/></svg>New License Deal</button>
+                </div>
+                <div class="stats">
+                    <div class="stat"><div class="stat-top"><div class="stat-icon primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><span class="stat-trend up">↑ 42%</span></div><div class="stat-value">4.2M</div><div class="stat-label">Revenue YTD (AED)</div></div>
+                    <div class="stat"><div class="stat-top"><div class="stat-icon success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M20 6L9 17l-5-5"/></svg></div></div><div class="stat-value">28</div><div class="stat-label">Active Licenses</div></div>
+                    <div class="stat"><div class="stat-top"><div class="stat-icon accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div></div><div class="stat-value">18</div><div class="stat-label">Licensee Partners</div></div>
+                    <div class="stat"><div class="stat-top"><div class="stat-icon info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg></div></div><div class="stat-value">7</div><div class="stat-label">Countries</div></div>
+                </div>
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">Active License Deals</h3></div>
+                        <table class="table">
+                            <thead><tr><th>Technology</th><th>Licensee</th><th>Type</th><th>Annual Value</th><th>Expiry</th></tr></thead>
+                            <tbody>
+                                <tr><td><strong>Solar-Thermal Storage</strong></td><td>ADNOC R&D</td><td><span class="badge active">Exclusive</span></td><td style="font-weight:600;color:var(--success);">AED 1.2M</td><td>Dec 2029</td></tr>
+                                <tr><td><strong>Smart Grid Optimization</strong></td><td>DEWA</td><td><span class="badge review">Exclusive UAE</span></td><td style="font-weight:600;color:var(--success);">AED 850K</td><td>Mar 2028</td></tr>
+                                <tr><td><strong>Water Desalination AI</strong></td><td>TAQA</td><td><span class="badge draft">Non-Exclusive</span></td><td style="font-weight:600;color:var(--success);">AED 650K</td><td>Jun 2027</td></tr>
+                                <tr><td><strong>Medical Polymer</strong></td><td>G42 Healthcare</td><td><span class="badge active">Exclusive</span></td><td style="font-weight:600;color:var(--success);">AED 500K</td><td>Sep 2029</td></tr>
+                                <tr><td><strong>AI Vision System</strong></td><td>Emirates Airlines</td><td><span class="badge draft">Non-Exclusive</span></td><td style="font-weight:600;color:var(--success);">AED 380K</td><td>Feb 2027</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">Negotiation Pipeline</h3></div>
+                        <div class="card-body">
+                            <div style="margin-bottom:18px;">
+                                <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><div><strong style="font-size:13px;">Quantum Encryption → Etisalat</strong></div><span style="font-size:12px;color:var(--text-secondary);">75%</span></div>
+                                <div class="progress"><div class="progress-fill success" style="width:75%;"></div></div>
+                                <div style="font-size:11px;color:var(--text-secondary);margin-top:4px;">Expected close: Feb 2026</div>
+                            </div>
+                            <div style="margin-bottom:18px;">
+                                <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><div><strong style="font-size:13px;">Drone Navigation → Mubadala</strong></div><span style="font-size:12px;color:var(--text-secondary);">50%</span></div>
+                                <div class="progress"><div class="progress-fill warning" style="width:50%;"></div></div>
+                                <div style="font-size:11px;color:var(--text-secondary);margin-top:4px;">Expected close: Apr 2026</div>
+                            </div>
+                            <div style="margin-bottom:18px;">
+                                <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><div><strong style="font-size:13px;">Biodegradable Implants → Cleveland Clinic AD</strong></div><span style="font-size:12px;color:var(--text-secondary);">25%</span></div>
+                                <div class="progress"><div class="progress-fill info" style="width:25%;"></div></div>
+                                <div style="font-size:11px;color:var(--text-secondary);margin-top:4px;">Expected close: Q3 2026</div>
+                            </div>
+                            <div>
+                                <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><div><strong style="font-size:13px;">Carbon Capture → Masdar</strong></div><span style="font-size:12px;color:var(--text-secondary);">40%</span></div>
+                                <div class="progress"><div class="progress-fill purple" style="width:40%;"></div></div>
+                                <div style="font-size:11px;color:var(--text-secondary);margin-top:4px;">Expected close: Mar 2026</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== FINANCIALS PAGE ==================== -->
+            <div class="page" id="page-financials">
+                <div class="page-header">
+                    <div><h1 class="page-title">Financials</h1><p class="page-subtitle">Track revenue, expenses, and royalty distributions</p></div>
+                    <div class="btn-group">
+                        <button class="btn btn-secondary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export</button>
+                        <button class="btn btn-primary">Generate Invoice</button>
+                    </div>
+                </div>
+                <div class="stats">
+                    <div class="stat"><div class="stat-top"><div class="stat-icon success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><span class="stat-trend up">↑ 42%</span></div><div class="stat-value">4.2M</div><div class="stat-label">Total Revenue (AED)</div></div>
+                    <div class="stat"><div class="stat-top"><div class="stat-icon danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div></div><div class="stat-value">1.8M</div><div class="stat-label">Total Expenses (AED)</div></div>
+                    <div class="stat"><div class="stat-top"><div class="stat-icon primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></div></div><div class="stat-value">2.4M</div><div class="stat-label">Net Income (AED)</div></div>
+                    <div class="stat"><div class="stat-top"><div class="stat-icon accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div></div><div class="stat-value">1.2M</div><div class="stat-label">Inventor Shares (AED)</div></div>
+                </div>
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">Revenue Breakdown</h3></div>
+                        <div class="card-body">
+                            <div class="donut-container">
+                                <div class="donut"><div class="donut-center"><div class="donut-value">4.2M</div><div class="donut-label">AED</div></div></div>
+                                <div class="donut-legend">
+                                    <div class="legend-item"><div class="legend-dot" style="background:var(--primary);"></div><span>License Fees - AED 2.1M (50%)</span></div>
+                                    <div class="legend-item"><div class="legend-dot" style="background:var(--success);"></div><span>Royalties - AED 1.3M (31%)</span></div>
+                                    <div class="legend-item"><div class="legend-dot" style="background:var(--warning);"></div><span>Sponsored Research - AED 550K (13%)</span></div>
+                                    <div class="legend-item"><div class="legend-dot" style="background:var(--info);"></div><span>Consulting - AED 250K (6%)</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">Expense Categories</h3></div>
+                        <div class="card-body">
+                            <div style="margin-bottom:16px;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;"><span>Patent Filing & Maintenance</span><span style="font-weight:600;">AED 720K (40%)</span></div><div class="progress"><div class="progress-fill primary" style="width:40%;"></div></div></div>
+                            <div style="margin-bottom:16px;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;"><span>Legal Fees</span><span style="font-weight:600;">AED 450K (25%)</span></div><div class="progress"><div class="progress-fill info" style="width:25%;"></div></div></div>
+                            <div style="margin-bottom:16px;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;"><span>Marketing & BizDev</span><span style="font-weight:600;">AED 360K (20%)</span></div><div class="progress"><div class="progress-fill success" style="width:20%;"></div></div></div>
+                            <div><div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;"><span>Operations & Staff</span><span style="font-weight:600;">AED 270K (15%)</span></div><div class="progress"><div class="progress-fill warning" style="width:15%;"></div></div></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">Royalty Distribution</h3><span style="font-size:11px;color:var(--text-secondary);">UAE Policy: 40% Inventor / 30% Dept / 30% University</span></div>
+                    <table class="table">
+                        <thead><tr><th>Technology</th><th>Licensee</th><th>Gross Royalty</th><th>Inventor (40%)</th><th>Department (30%)</th><th>University (30%)</th><th>Status</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>Solar-Thermal Storage</strong></td><td>ADNOC</td><td style="font-weight:600;">AED 480,000</td><td style="color:var(--success);">AED 192,000</td><td>AED 144,000</td><td>AED 144,000</td><td><span class="badge active">Paid</span></td></tr>
+                            <tr><td><strong>Smart Grid Platform</strong></td><td>DEWA</td><td style="font-weight:600;">AED 340,000</td><td style="color:var(--success);">AED 136,000</td><td>AED 102,000</td><td>AED 102,000</td><td><span class="badge active">Paid</span></td></tr>
+                            <tr><td><strong>Water Desalination</strong></td><td>TAQA</td><td style="font-weight:600;">AED 260,000</td><td style="color:var(--success);">AED 104,000</td><td>AED 78,000</td><td>AED 78,000</td><td><span class="badge pending">Pending</span></td></tr>
+                            <tr><td><strong>Medical Polymer</strong></td><td>G42</td><td style="font-weight:600;">AED 200,000</td><td style="color:var(--success);">AED 80,000</td><td>AED 60,000</td><td>AED 60,000</td><td><span class="badge active">Paid</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ==================== STARTUPS PAGE ==================== -->
+            <div class="page" id="page-startups">
+                <div class="page-header">
+                    <div><h1 class="page-title">Startups & Spinouts</h1><p class="page-subtitle">Manage university spinout companies and equity positions</p></div>
+                    <button class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M12 5v14M5 12h14"/></svg>Register Spinout</button>
+                </div>
+                <div class="stats">
+                    <div class="stat"><div class="stat-top"><div class="stat-icon primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m8 17 4-4 4 4"/></svg></div></div><div class="stat-value">12</div><div class="stat-label">Active Spinouts</div></div>
+                    <div class="stat"><div class="stat-top"><div class="stat-icon success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div></div><div class="stat-value">45M</div><div class="stat-label">Total Raised (AED)</div></div>
+                    <div class="stat"><div class="stat-top"><div class="stat-icon accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div></div><div class="stat-value">8.5M</div><div class="stat-label">KU Equity Value</div></div>
+                    <div class="stat"><div class="stat-top"><div class="stat-icon info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div></div><div class="stat-value">86</div><div class="stat-label">Jobs Created</div></div>
+                </div>
+                <div class="grid-3">
+                    <div class="startup" style="border-left-color:var(--success);">
+                        <div class="startup-header"><div><div class="startup-name">SolarStore Tech</div><div class="startup-desc">Energy Storage Solutions</div></div><span class="badge active">Series A</span></div>
+                        <span class="sector energy">Clean Energy</span>
+                        <div class="startup-stats">
+                            <div><div class="startup-stat-label">Founded</div><div class="startup-stat-value">2023</div></div>
+                            <div><div class="startup-stat-label">Employees</div><div class="startup-stat-value">24</div></div>
+                            <div><div class="startup-stat-label">Raised</div><div class="startup-stat-value" style="color:var(--success);">AED 15M</div></div>
+                            <div><div class="startup-stat-label">KU Equity</div><div class="startup-stat-value" style="color:var(--primary);">8.5%</div></div>
+                        </div>
+                        <div style="display:flex;gap:8px;margin-top:12px;"><button class="btn btn-secondary btn-sm" style="flex:1;">Details</button><button class="btn btn-primary btn-sm" style="flex:1;">Cap Table</button></div>
+                    </div>
+                    <div class="startup" style="border-left-color:var(--info);">
+                        <div class="startup-header"><div><div class="startup-name">QuantumShield</div><div class="startup-desc">Cybersecurity Solutions</div></div><span class="badge review">Seed</span></div>
+                        <span class="sector cyber">Cybersecurity</span>
+                        <div class="startup-stats">
+                            <div><div class="startup-stat-label">Founded</div><div class="startup-stat-value">2024</div></div>
+                            <div><div class="startup-stat-label">Employees</div><div class="startup-stat-value">8</div></div>
+                            <div><div class="startup-stat-label">Raised</div><div class="startup-stat-value" style="color:var(--success);">AED 3.5M</div></div>
+                            <div><div class="startup-stat-label">KU Equity</div><div class="startup-stat-value" style="color:var(--primary);">12%</div></div>
+                        </div>
+                        <div style="display:flex;gap:8px;margin-top:12px;"><button class="btn btn-secondary btn-sm" style="flex:1;">Details</button><button class="btn btn-primary btn-sm" style="flex:1;">Cap Table</button></div>
+                    </div>
+                    <div class="startup" style="border-left-color:var(--accent);">
+                        <div class="startup-header"><div><div class="startup-name">BioMed Polymers</div><div class="startup-desc">Medical Devices</div></div><span class="badge pending">Pre-Seed</span></div>
+                        <span class="sector health">Healthcare</span>
+                        <div class="startup-stats">
+                            <div><div class="startup-stat-label">Founded</div><div class="startup-stat-value">2025</div></div>
+                            <div><div class="startup-stat-label">Employees</div><div class="startup-stat-value">4</div></div>
+                            <div><div class="startup-stat-label">Raised</div><div class="startup-stat-value" style="color:var(--success);">AED 500K</div></div>
+                            <div><div class="startup-stat-label">KU Equity</div><div class="startup-stat-value" style="color:var(--primary);">15%</div></div>
+                        </div>
+                        <div style="display:flex;gap:8px;margin-top:12px;"><button class="btn btn-secondary btn-sm" style="flex:1;">Details</button><button class="btn btn-primary btn-sm" style="flex:1;">Cap Table</button></div>
+                    </div>
+                    <div class="startup" style="border-left-color:var(--primary);">
+                        <div class="startup-header"><div><div class="startup-name">AquaPure AI</div><div class="startup-desc">Water Technology</div></div><span class="badge active">Series A</span></div>
+                        <span class="sector water">Water Tech</span>
+                        <div class="startup-stats">
+                            <div><div class="startup-stat-label">Founded</div><div class="startup-stat-value">2022</div></div>
+                            <div><div class="startup-stat-label">Employees</div><div class="startup-stat-value">18</div></div>
+                            <div><div class="startup-stat-label">Raised</div><div class="startup-stat-value" style="color:var(--success);">AED 12M</div></div>
+                            <div><div class="startup-stat-label">KU Equity</div><div class="startup-stat-value" style="color:var(--primary);">10%</div></div>
+                        </div>
+                        <div style="display:flex;gap:8px;margin-top:12px;"><button class="btn btn-secondary btn-sm" style="flex:1;">Details</button><button class="btn btn-primary btn-sm" style="flex:1;">Cap Table</button></div>
+                    </div>
+                    <div class="startup" style="border-left-color:var(--purple);">
+                        <div class="startup-header"><div><div class="startup-name">DroneVision</div><div class="startup-desc">Autonomous Systems</div></div><span class="badge review">Seed</span></div>
+                        <span class="sector space">Aerospace</span>
+                        <div class="startup-stats">
+                            <div><div class="startup-stat-label">Founded</div><div class="startup-stat-value">2024</div></div>
+                            <div><div class="startup-stat-label">Employees</div><div class="startup-stat-value">6</div></div>
+                            <div><div class="startup-stat-label">Raised</div><div class="startup-stat-value" style="color:var(--success);">AED 2M</div></div>
+                            <div><div class="startup-stat-label">KU Equity</div><div class="startup-stat-value" style="color:var(--primary);">14%</div></div>
+                        </div>
+                        <div style="display:flex;gap:8px;margin-top:12px;"><button class="btn btn-secondary btn-sm" style="flex:1;">Details</button><button class="btn btn-primary btn-sm" style="flex:1;">Cap Table</button></div>
+                    </div>
+                    <div class="startup" style="border-left-color:var(--success);">
+                        <div class="startup-header"><div><div class="startup-name">GridSmart</div><div class="startup-desc">Energy Management</div></div><span class="badge active">Series B</span></div>
+                        <span class="sector energy">Smart Grid</span>
+                        <div class="startup-stats">
+                            <div><div class="startup-stat-label">Founded</div><div class="startup-stat-value">2021</div></div>
+                            <div><div class="startup-stat-label">Employees</div><div class="startup-stat-value">32</div></div>
+                            <div><div class="startup-stat-label">Raised</div><div class="startup-stat-value" style="color:var(--success);">AED 25M</div></div>
+                            <div><div class="startup-stat-label">KU Equity</div><div class="startup-stat-value" style="color:var(--primary);">6%</div></div>
+                        </div>
+                        <div style="display:flex;gap:8px;margin-top:12px;"><button class="btn btn-secondary btn-sm" style="flex:1;">Details</button><button class="btn btn-primary btn-sm" style="flex:1;">Cap Table</button></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== INVESTORS PAGE ==================== -->
+            <div class="page" id="page-investors">
+                <div class="page-header">
+                    <div><h1 class="page-title">Investor Relations</h1><p class="page-subtitle">Manage investor network and funding opportunities</p></div>
+                    <button class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M12 5v14M5 12h14"/></svg>Add Investor</button>
+                </div>
+                <div class="tabs">
+                    <button class="tab active">All (45)</button>
+                    <button class="tab">Venture Capital (12)</button>
+                    <button class="tab">Corporate VC (8)</button>
+                    <button class="tab">Government (6)</button>
+                    <button class="tab">Angels (19)</button>
+                </div>
+                <div class="grid-3" style="margin-bottom:20px;">
+                    <div class="investor"><div class="investor-logo">M</div><div><div class="investor-name">Mubadala Ventures</div><div class="investor-type">Corporate VC • Abu Dhabi</div><div class="investor-focus"><span class="sector energy" style="font-size:9px;">Energy</span><span class="sector ai" style="font-size:9px;">AI</span></div></div></div>
+                    <div class="investor"><div class="investor-logo">H</div><div><div class="investor-name">Hub71</div><div class="investor-type">Accelerator • Abu Dhabi</div><div class="investor-focus"><span class="sector ai" style="font-size:9px;">Tech</span><span class="sector health" style="font-size:9px;">Health</span></div></div></div>
+                    <div class="investor"><div class="investor-logo" style="background:#1E293B;color:#fff;">V1</div><div><div class="investor-name">VentureOne (ATRC)</div><div class="investor-type">Government Fund</div><div class="investor-focus"><span class="sector space" style="font-size:9px;">Deep Tech</span></div></div></div>
+                    <div class="investor"><div class="investor-logo">G</div><div><div class="investor-name">Global Ventures</div><div class="investor-type">VC • Dubai</div><div class="investor-focus"><span class="sector health" style="font-size:9px;">Health</span><span class="sector water" style="font-size:9px;">Climate</span></div></div></div>
+                    <div class="investor"><div class="investor-logo">W</div><div><div class="investor-name">Wamda Capital</div><div class="investor-type">VC • MENA</div><div class="investor-focus"><span class="sector ai" style="font-size:9px;">Tech</span></div></div></div>
+                    <div class="investor"><div class="investor-logo">S</div><div><div class="investor-name">SoftBank Vision</div><div class="investor-type">VC • Global</div><div class="investor-focus"><span class="sector ai" style="font-size:9px;">AI</span><span class="sector energy" style="font-size:9px;">Energy</span></div></div></div>
+                </div>
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">Active Funding Programs</h3></div>
+                        <div class="card-body">
+                            <div style="padding:14px;background:var(--bg-primary);border-radius:8px;margin-bottom:12px;">
+                                <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><h4 style="font-weight:700;font-size:14px;">ASPIRE Grand Challenge 2026</h4><span class="badge active">Open</span></div>
+                                <p style="font-size:12px;color:var(--text-secondary);margin-bottom:8px;">Sustainable Energy Solutions</p>
+                                <div style="display:flex;gap:14px;font-size:12px;"><span><strong>Prize:</strong> AED 5M</span><span><strong>Deadline:</strong> Mar 31</span></div>
+                            </div>
+                            <div style="padding:14px;background:var(--bg-primary);border-radius:8px;">
+                                <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><h4 style="font-weight:700;font-size:14px;">Hub71 Incentive Program</h4><span class="badge active">Rolling</span></div>
+                                <p style="font-size:12px;color:var(--text-secondary);margin-bottom:8px;">Housing, cloud credits, mentorship</p>
+                                <div style="display:flex;gap:14px;font-size:12px;"><span><strong>Value:</strong> Up to AED 500K</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">AI Technology-Investor Matching</h3></div>
+                        <div class="card-body">
+                            <div style="margin-bottom:16px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><div><div style="font-weight:600;font-size:13px;">AI Desal → Mubadala</div><div style="font-size:11px;color:var(--text-secondary);">92% match</div></div><button class="btn btn-secondary btn-sm">Intro</button></div><div class="progress"><div class="progress-fill success" style="width:92%;"></div></div></div>
+                            <div style="margin-bottom:16px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><div><div style="font-weight:600;font-size:13px;">QuantumShield → Global</div><div style="font-size:11px;color:var(--text-secondary);">87% match</div></div><button class="btn btn-secondary btn-sm">Intro</button></div><div class="progress"><div class="progress-fill success" style="width:87%;"></div></div></div>
+                            <div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><div><div style="font-weight:600;font-size:13px;">BioMed → Hub71</div><div style="font-size:11px;color:var(--text-secondary);">78% match</div></div><button class="btn btn-secondary btn-sm">Intro</button></div><div class="progress"><div class="progress-fill warning" style="width:78%;"></div></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== INDUSTRY PARTNERS PAGE ==================== -->
+            <div class="page" id="page-partners">
+                <div class="page-header">
+                    <div><h1 class="page-title">Industry Partners</h1><p class="page-subtitle">Manage corporate relationships and research collaborations</p></div>
+                    <button class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M12 5v14M5 12h14"/></svg>Add Partner</button>
+                </div>
+                <div class="stats">
+                    <div class="stat"><div class="stat-value">42</div><div class="stat-label">Active Partners</div></div>
+                    <div class="stat"><div class="stat-value">18</div><div class="stat-label">Ongoing Projects</div></div>
+                    <div class="stat"><div class="stat-value">12.5M</div><div class="stat-label">Sponsored Research (AED)</div></div>
+                    <div class="stat"><div class="stat-value">8</div><div class="stat-label">Open Challenges</div></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">Partner Directory</h3>
+                        <div style="display:flex;gap:8px;">
+                            <select class="form-input form-select" style="width:130px;padding:8px 12px;"><option>All Sectors</option><option>Energy</option><option>Healthcare</option><option>Technology</option></select>
+                            <select class="form-input form-select" style="width:150px;padding:8px 12px;"><option>All Types</option><option>Strategic</option><option>Research</option><option>License</option></select>
+                        </div>
+                    </div>
+                    <table class="table">
+                        <thead><tr><th>Partner</th><th>Sector</th><th>Type</th><th>Projects</th><th>Total Value</th><th>Since</th><th>Status</th><th>Actions</th></tr></thead>
+                        <tbody>
+                            <tr><td><div style="display:flex;align-items:center;gap:10px;"><div class="partner-logo">A</div><strong>ADNOC R&D</strong></div></td><td><span class="sector energy">Energy</span></td><td>Strategic Partner</td><td>4</td><td style="font-weight:600;">AED 5.2M</td><td>2019</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary btn-sm">View</button></td></tr>
+                            <tr><td><div style="display:flex;align-items:center;gap:10px;"><div class="partner-logo">E</div><strong>Etisalat Digital Labs</strong></div></td><td><span class="sector ai">Technology</span></td><td>Research Partner</td><td>2</td><td style="font-weight:600;">AED 1.8M</td><td>2022</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary btn-sm">View</button></td></tr>
+                            <tr><td><div style="display:flex;align-items:center;gap:10px;"><div class="partner-logo">G</div><strong>G42 Healthcare</strong></div></td><td><span class="sector health">Healthcare</span></td><td>License Partner</td><td>1</td><td style="font-weight:600;">AED 2.1M</td><td>2023</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary btn-sm">View</button></td></tr>
+                            <tr><td><div style="display:flex;align-items:center;gap:10px;"><div class="partner-logo">D</div><strong>DEWA</strong></div></td><td><span class="sector energy">Utilities</span></td><td>Strategic Partner</td><td>3</td><td style="font-weight:600;">AED 3.4M</td><td>2020</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary btn-sm">View</button></td></tr>
+                            <tr><td><div style="display:flex;align-items:center;gap:10px;"><div class="partner-logo">M</div><strong>Masdar</strong></div></td><td><span class="sector energy">Renewable</span></td><td>Research Partner</td><td>2</td><td style="font-weight:600;">AED 2.8M</td><td>2021</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary btn-sm">View</button></td></tr>
+                            <tr><td><div style="display:flex;align-items:center;gap:10px;"><div class="partner-logo">T</div><strong>TAQA</strong></div></td><td><span class="sector water">Water</span></td><td>License Partner</td><td>1</td><td style="font-weight:600;">AED 1.5M</td><td>2024</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary btn-sm">View</button></td></tr>
+                            <tr><td><div style="display:flex;align-items:center;gap:10px;"><div class="partner-logo" style="background:#1E293B;color:#fff;">Mu</div><strong>Mubadala Energy</strong></div></td><td><span class="sector energy">Energy</span></td><td>Strategic Partner</td><td>2</td><td style="font-weight:600;">AED 4.1M</td><td>2020</td><td><span class="badge negotiation">Negotiation</span></td><td><button class="btn btn-secondary btn-sm">View</button></td></tr>
+                            <tr><td><div style="display:flex;align-items:center;gap:10px;"><div class="partner-logo">ES</div><strong>Emirates Steel</strong></div></td><td><span class="sector materials">Materials</span></td><td>Research Partner</td><td>1</td><td style="font-weight:600;">AED 950K</td><td>2023</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary btn-sm">View</button></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ==================== RESEARCHERS PAGE ==================== -->
+            <div class="page" id="page-researchers">
+                <div class="page-header">
+                    <div><h1 class="page-title">Researchers</h1><p class="page-subtitle">Manage faculty and inventor profiles</p></div>
+                    <button class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Export to UAE Research Map</button>
+                </div>
+                <div class="stats">
+                    <div class="stat"><div class="stat-value">156</div><div class="stat-label">Active Inventors</div></div>
+                    <div class="stat"><div class="stat-value">23</div><div class="stat-label">Departments</div></div>
+                    <div class="stat"><div class="stat-value">89</div><div class="stat-label">Patents Filed</div></div>
+                    <div class="stat"><div class="stat-value">34%</div><div class="stat-label">Female Inventors</div></div>
+                </div>
+                <div class="grid-4">
+                    <div class="researcher-card">
+                        <div class="researcher-avatar">FA</div>
+                        <div class="researcher-name">Dr. Fatima Al-Mansoori</div>
+                        <div class="researcher-title">Associate Professor</div>
+                        <div class="researcher-dept">Mechanical Engineering</div>
+                        <span class="sector energy" style="margin-bottom:12px;">Energy Storage</span>
+                        <div class="researcher-stats">
+                            <div class="researcher-stat"><div class="researcher-stat-value">8</div><div class="researcher-stat-label">Patents</div></div>
+                            <div class="researcher-stat"><div class="researcher-stat-value">3</div><div class="researcher-stat-label">Licenses</div></div>
+                            <div class="researcher-stat"><div class="researcher-stat-value" style="color:var(--success);">1.2M</div><div class="researcher-stat-label">Revenue</div></div>
+                        </div>
+                    </div>
+                    <div class="researcher-card">
+                        <div class="researcher-avatar" style="background:linear-gradient(135deg,var(--info),var(--purple));">AH</div>
+                        <div class="researcher-name">Dr. Ahmed Hassan</div>
+                        <div class="researcher-title">Professor</div>
+                        <div class="researcher-dept">Chemical Engineering</div>
+                        <span class="sector water" style="margin-bottom:12px;">Water Tech</span>
+                        <div class="researcher-stats">
+                            <div class="researcher-stat"><div class="researcher-stat-value">6</div><div class="researcher-stat-label">Patents</div></div>
+                            <div class="researcher-stat"><div class="researcher-stat-value">2</div><div class="researcher-stat-label">Licenses</div></div>
+                            <div class="researcher-stat"><div class="researcher-stat-value" style="color:var(--success);">850K</div><div class="researcher-stat-label">Revenue</div></div>
+                        </div>
+                    </div>
+                    <div class="researcher-card">
+                        <div class="researcher-avatar" style="background:linear-gradient(135deg,var(--purple),var(--danger));">MH</div>
+                        <div class="researcher-name">Prof. Mohammed Al-Hashimi</div>
+                        <div class="researcher-title">Distinguished Professor</div>
+                        <div class="researcher-dept">Computer Science</div>
+                        <span class="sector cyber" style="margin-bottom:12px;">Cybersecurity</span>
+                        <div class="researcher-stats">
+                            <div class="researcher-stat"><div class="researcher-stat-value">12</div><div class="researcher-stat-label">Patents</div></div>
+                            <div class="researcher-stat"><div class="researcher-stat-value">4</div><div class="researcher-stat-label">Licenses</div></div>
+                            <div class="researcher-stat"><div class="researcher-stat-value" style="color:var(--success);">2.1M</div><div class="researcher-stat-label">Revenue</div></div>
+                        </div>
+                    </div>
+                    <div class="researcher-card">
+                        <div class="researcher-avatar" style="background:linear-gradient(135deg,var(--success),var(--primary));">SD</div>
+                        <div class="researcher-name">Dr. Sara Al-Dhaheri</div>
+                        <div class="researcher-title">Assistant Professor</div>
+                        <div class="researcher-dept">Biomedical Engineering</div>
+                        <span class="sector health" style="margin-bottom:12px;">Healthcare</span>
+                        <div class="researcher-stats">
+                            <div class="researcher-stat"><div class="researcher-stat-value">4</div><div class="researcher-stat-label">Patents</div></div>
+                            <div class="researcher-stat"><div class="researcher-stat-value">1</div><div class="researcher-stat-label">Licenses</div></div>
+                            <div class="researcher-stat"><div class="researcher-stat-value" style="color:var(--success);">500K</div><div class="researcher-stat-label">Revenue</div></div>
+                        </div>
+                    </div>
+                    <div class="researcher-card">
+                        <div class="researcher-avatar" style="background:linear-gradient(135deg,var(--accent),var(--danger));">KN</div>
+                        <div class="researcher-name">Dr. Khalid Al-Nuaimi</div>
+                        <div class="researcher-title">Associate Professor</div>
+                        <div class="researcher-dept">Aerospace Engineering</div>
+                        <span class="sector space" style="margin-bottom:12px;">Aerospace</span>
+                        <div class="researcher-stats">
+                            <div class="researcher-stat"><div class="researcher-stat-value">5</div><div class="researcher-stat-label">Patents</div></div>
+                            <div class="researcher-stat"><div class="researcher-stat-value">1</div><div class="researcher-stat-label">Licenses</div></div>
+                            <div class="researcher-stat"><div class="researcher-stat-value" style="color:var(--success);">620K</div><div class="researcher-stat-label">Revenue</div></div>
+                        </div>
+                    </div>
+                    <div class="researcher-card">
+                        <div class="researcher-avatar" style="background:linear-gradient(135deg,var(--warning),var(--accent));">LI</div>
+                        <div class="researcher-name">Dr. Layla Ibrahim</div>
+                        <div class="researcher-title">Professor</div>
+                        <div class="researcher-dept">Electrical Engineering</div>
+                        <span class="sector energy" style="margin-bottom:12px;">Smart Grid</span>
+                        <div class="researcher-stats">
+                            <div class="researcher-stat"><div class="researcher-stat-value">7</div><div class="researcher-stat-label">Patents</div></div>
+                            <div class="researcher-stat"><div class="researcher-stat-value">2</div><div class="researcher-stat-label">Licenses</div></div>
+                            <div class="researcher-stat"><div class="researcher-stat-value" style="color:var(--success);">950K</div><div class="researcher-stat-label">Revenue</div></div>
+                        </div>
+                    </div>
+                    <div class="researcher-card">
+                        <div class="researcher-avatar" style="background:linear-gradient(135deg,#64748B,#334155);">OK</div>
+                        <div class="researcher-name">Dr. Omar Al-Kaabi</div>
+                        <div class="researcher-title">Assistant Professor</div>
+                        <div class="researcher-dept">Materials Science</div>
+                        <span class="sector materials" style="margin-bottom:12px;">Advanced Materials</span>
+                        <div class="researcher-stats">
+                            <div class="researcher-stat"><div class="researcher-stat-value">3</div><div class="researcher-stat-label">Patents</div></div>
+                            <div class="researcher-stat"><div class="researcher-stat-value">0</div><div class="researcher-stat-label">Licenses</div></div>
+                            <div class="researcher-stat"><div class="researcher-stat-value" style="color:var(--text-secondary);">-</div><div class="researcher-stat-label">Revenue</div></div>
+                        </div>
+                    </div>
+                    <div class="researcher-card">
+                        <div class="researcher-avatar" style="background:linear-gradient(135deg,var(--info),var(--success));">NS</div>
+                        <div class="researcher-name">Dr. Noura Al-Shamsi</div>
+                        <div class="researcher-title">Associate Professor</div>
+                        <div class="researcher-dept">Computer Science</div>
+                        <span class="sector ai" style="margin-bottom:12px;">AI/ML</span>
+                        <div class="researcher-stats">
+                            <div class="researcher-stat"><div class="researcher-stat-value">9</div><div class="researcher-stat-label">Patents</div></div>
+                            <div class="researcher-stat"><div class="researcher-stat-value">3</div><div class="researcher-stat-label">Licenses</div></div>
+                            <div class="researcher-stat"><div class="researcher-stat-value" style="color:var(--success);">1.4M</div><div class="researcher-stat-label">Revenue</div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== EQUIPMENT PAGE ==================== -->
+            <div class="page" id="page-equipment">
+                <div class="page-header">
+                    <div><h1 class="page-title">Equipment & Facilities</h1><p class="page-subtitle">Manage lab equipment and shared facilities</p></div>
+                    <button class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg>Sync to ResearchHUB</button>
+                </div>
+                <div class="stats">
+                    <div class="stat"><div class="stat-value">127</div><div class="stat-label">Total Equipment</div></div>
+                    <div class="stat"><div class="stat-value">89</div><div class="stat-label">Available</div></div>
+                    <div class="stat"><div class="stat-value">23</div><div class="stat-label">Currently Booked</div></div>
+                    <div class="stat"><div class="stat-value">78%</div><div class="stat-label">Utilization Rate</div></div>
+                </div>
+                <div class="grid-4">
+                    <div class="equipment-card">
+                        <div class="equipment-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg></div>
+                        <div class="equipment-name">Scanning Electron Microscope</div>
+                        <div class="equipment-location">📍 Advanced Materials Lab</div>
+                        <div class="equipment-meta"><div class="equipment-rate">AED 500/hr</div><span class="badge available">Available</span></div>
+                    </div>
+                    <div class="equipment-card">
+                        <div class="equipment-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><path d="M12 2v4"/><path d="m6.343 6.343 2.828 2.828"/><path d="M2 12h4"/><path d="m6.343 17.657 2.828-2.828"/><path d="M12 18v4"/></svg></div>
+                        <div class="equipment-name">X-Ray Diffractometer</div>
+                        <div class="equipment-location">📍 Chemistry Lab A</div>
+                        <div class="equipment-meta"><div class="equipment-rate">AED 350/hr</div><span class="badge booked">Booked Jan 3</span></div>
+                    </div>
+                    <div class="equipment-card">
+                        <div class="equipment-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+                        <div class="equipment-name">NMR Spectrometer 600MHz</div>
+                        <div class="equipment-location">📍 Analytical Center</div>
+                        <div class="equipment-meta"><div class="equipment-rate">AED 800/hr</div><span class="badge available">Available</span></div>
+                    </div>
+                    <div class="equipment-card">
+                        <div class="equipment-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/></svg></div>
+                        <div class="equipment-name">High-Performance Computing</div>
+                        <div class="equipment-location">📍 Data Center</div>
+                        <div class="equipment-meta"><div class="equipment-rate">AED 200/hr</div><span class="badge available">Available</span></div>
+                    </div>
+                    <div class="equipment-card">
+                        <div class="equipment-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
+                        <div class="equipment-name">3D Metal Printer (DMLS)</div>
+                        <div class="equipment-location">📍 Additive Mfg Lab</div>
+                        <div class="equipment-meta"><div class="equipment-rate">AED 1,200/hr</div><span class="badge maintenance">Maintenance</span></div>
+                    </div>
+                    <div class="equipment-card">
+                        <div class="equipment-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><path d="M9 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg></div>
+                        <div class="equipment-name">Mass Spectrometer (LC-MS)</div>
+                        <div class="equipment-location">📍 Proteomics Facility</div>
+                        <div class="equipment-meta"><div class="equipment-rate">AED 650/hr</div><span class="badge available">Available</span></div>
+                    </div>
+                    <div class="equipment-card">
+                        <div class="equipment-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+                        <div class="equipment-name">Atomic Force Microscope</div>
+                        <div class="equipment-location">📍 Nano Research Center</div>
+                        <div class="equipment-meta"><div class="equipment-rate">AED 450/hr</div><span class="badge booked">Booked Dec 30</span></div>
+                    </div>
+                    <div class="equipment-card">
+                        <div class="equipment-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg></div>
+                        <div class="equipment-name">Clean Room (Class 100)</div>
+                        <div class="equipment-location">📍 Semiconductor Fab</div>
+                        <div class="equipment-meta"><div class="equipment-rate">AED 1,500/day</div><span class="badge available">Available</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== MARKETPLACE PAGE ==================== -->
+            <div class="page" id="page-marketplace">
+                <div class="page-header">
+                    <div><h1 class="page-title">Technology Marketplace</h1><p class="page-subtitle">Public-facing technology listing portal</p></div>
+                    <button class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg>Preview Public Site</button>
+                </div>
+                <div class="stats">
+                    <div class="stat"><div class="stat-value">24</div><div class="stat-label">Published</div></div>
+                    <div class="stat"><div class="stat-value">1,847</div><div class="stat-label">Page Views (30d)</div></div>
+                    <div class="stat"><div class="stat-value">42</div><div class="stat-label">Inquiries</div></div>
+                    <div class="stat"><div class="stat-value">8</div><div class="stat-label">Active Leads</div></div>
+                </div>
+                <div class="grid-4">
+                    <div class="marketplace-card">
+                        <div class="marketplace-image" style="background:linear-gradient(135deg,#0EA5E9,#06B6D4);">💧</div>
+                        <div class="marketplace-body">
+                            <div class="marketplace-title">AI-Powered Desalination Membrane</div>
+                            <div class="marketplace-desc">Novel membrane using ML optimization for 40% improved efficiency.</div>
+                            <span class="sector water" style="margin-bottom:8px;display:inline-block;">Water Tech</span>
+                            <div class="marketplace-footer"><span class="marketplace-views">👁 342 views</span><span class="badge available">Available</span></div>
+                        </div>
+                    </div>
+                    <div class="marketplace-card">
+                        <div class="marketplace-image" style="background:linear-gradient(135deg,#F59E0B,#EF4444);">☀️</div>
+                        <div class="marketplace-body">
+                            <div class="marketplace-title">Solar-Thermal Storage System</div>
+                            <div class="marketplace-desc">Molten salt storage enabling 24-hour solar availability.</div>
+                            <span class="sector energy" style="margin-bottom:8px;display:inline-block;">Energy</span>
+                            <div class="marketplace-footer"><span class="marketplace-views">👁 521 views</span><span class="badge licensed">Licensed</span></div>
+                        </div>
+                    </div>
+                    <div class="marketplace-card">
+                        <div class="marketplace-image" style="background:linear-gradient(135deg,#8B5CF6,#EC4899);">🔐</div>
+                        <div class="marketplace-body">
+                            <div class="marketplace-title">Quantum-Resistant Encryption</div>
+                            <div class="marketplace-desc">Post-quantum cryptographic protocol secure against attacks.</div>
+                            <span class="sector cyber" style="margin-bottom:8px;display:inline-block;">Cybersecurity</span>
+                            <div class="marketplace-footer"><span class="marketplace-views">👁 289 views</span><span class="badge negotiation">Discussion</span></div>
+                        </div>
+                    </div>
+                    <div class="marketplace-card">
+                        <div class="marketplace-image" style="background:linear-gradient(135deg,#10B981,#14B8A6);">🏥</div>
+                        <div class="marketplace-body">
+                            <div class="marketplace-title">Biodegradable Medical Polymer</div>
+                            <div class="marketplace-desc">Self-dissolving polymer for temporary implants.</div>
+                            <span class="sector health" style="margin-bottom:8px;display:inline-block;">Healthcare</span>
+                            <div class="marketplace-footer"><span class="marketplace-views">👁 198 views</span><span class="badge available">Available</span></div>
+                        </div>
+                    </div>
+                    <div class="marketplace-card">
+                        <div class="marketplace-image" style="background:linear-gradient(135deg,#1E293B,#475569);">🚁</div>
+                        <div class="marketplace-body">
+                            <div class="marketplace-title">Autonomous Drone Navigation</div>
+                            <div class="marketplace-desc">AI navigation for GPS-denied environments.</div>
+                            <span class="sector space" style="margin-bottom:8px;display:inline-block;">Aerospace</span>
+                            <div class="marketplace-footer"><span class="marketplace-views">👁 156 views</span><span class="badge available">Available</span></div>
+                        </div>
+                    </div>
+                    <div class="marketplace-card">
+                        <div class="marketplace-image" style="background:linear-gradient(135deg,#F59E0B,#84CC16);">⚡</div>
+                        <div class="marketplace-body">
+                            <div class="marketplace-title">Smart Grid Optimization</div>
+                            <div class="marketplace-desc">ML platform for real-time grid distribution.</div>
+                            <span class="sector energy" style="margin-bottom:8px;display:inline-block;">Smart Grid</span>
+                            <div class="marketplace-footer"><span class="marketplace-views">👁 412 views</span><span class="badge licensed">Licensed</span></div>
+                        </div>
+                    </div>
+                    <div class="marketplace-card">
+                        <div class="marketplace-image" style="background:linear-gradient(135deg,#EC4899,#F43F5E);">💊</div>
+                        <div class="marketplace-body">
+                            <div class="marketplace-title">Nanoparticle Drug Delivery</div>
+                            <div class="marketplace-desc">Targeted drug delivery using engineered nanoparticles.</div>
+                            <span class="sector health" style="margin-bottom:8px;display:inline-block;">Biotech</span>
+                            <div class="marketplace-footer"><span class="marketplace-views">👁 234 views</span><span class="badge available">Available</span></div>
+                        </div>
+                    </div>
+                    <div class="marketplace-card">
+                        <div class="marketplace-image" style="background:linear-gradient(135deg,#22C55E,#16A34A);">🌱</div>
+                        <div class="marketplace-body">
+                            <div class="marketplace-title">Desert Agriculture System</div>
+                            <div class="marketplace-desc">Water-efficient vertical farming for arid climates.</div>
+                            <span class="sector agri" style="margin-bottom:8px;display:inline-block;">AgriTech</span>
+                            <div class="marketplace-footer"><span class="marketplace-views">👁 178 views</span><span class="badge available">Available</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== ATRC INTEGRATION PAGE ==================== -->
+            <div class="page" id="page-atrc">
+                <div class="page-header">
+                    <div><h1 class="page-title">ATRC Integration</h1><p class="page-subtitle">Connect to UAE Research Map & ResearchHUB</p></div>
+                    <div class="btn-group">
+                        <button class="btn btn-secondary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>Sync Now</button>
+                        <button class="btn btn-primary">Configure Connection</button>
+                    </div>
+                </div>
+                <div class="alert alert-success">
+                    <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+                    <span class="alert-text"><strong>Connected:</strong> Last sync 2 hours ago • 156 researchers • 89 patents • 127 equipment items synced to ATRC portals</span>
+                </div>
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">UAE Research Map Integration</h3><span class="badge active">Connected</span></div>
+                        <div class="card-body">
+                            <div style="margin-bottom:16px;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;"><span>Researcher Profiles</span><span style="font-weight:600;">156 synced</span></div><div class="progress"><div class="progress-fill success" style="width:100%;"></div></div></div>
+                            <div style="margin-bottom:16px;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;"><span>Expert Database</span><span style="font-weight:600;">142 active</span></div><div class="progress"><div class="progress-fill success" style="width:91%;"></div></div></div>
+                            <div><div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;"><span>Publication Links</span><span style="font-weight:600;">1,247 indexed</span></div><div class="progress"><div class="progress-fill primary" style="width:85%;"></div></div></div>
+                            <button class="btn btn-secondary" style="width:100%;margin-top:16px;">View on UAE Research Map →</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">ResearchHUB Equipment Portal</h3><span class="badge active">Connected</span></div>
+                        <div class="card-body">
+                            <div style="margin-bottom:16px;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;"><span>Equipment Listed</span><span style="font-weight:600;">127 items</span></div><div class="progress"><div class="progress-fill success" style="width:100%;"></div></div></div>
+                            <div style="margin-bottom:16px;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;"><span>Availability Updated</span><span style="font-weight:600;">Real-time</span></div><div class="progress"><div class="progress-fill success" style="width:100%;"></div></div></div>
+                            <div><div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;"><span>Booking Requests (30d)</span><span style="font-weight:600;">34 received</span></div><div class="progress"><div class="progress-fill info" style="width:68%;"></div></div></div>
+                            <button class="btn btn-secondary" style="width:100%;margin-top:16px;">View on ResearchHUB →</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">Integration Activity Log</h3></div>
+                    <div class="card-body" style="padding:0 20px;">
+                        <div class="activity">
+                            <div class="activity-icon" style="background:rgba(16,185,129,0.1);color:var(--success);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg></div>
+                            <div class="activity-content"><div class="activity-title">Full sync completed - <strong>UAE Research Map</strong></div><div class="activity-time">2 hours ago • 156 profiles updated</div></div>
+                        </div>
+                        <div class="activity">
+                            <div class="activity-icon" style="background:rgba(59,130,246,0.1);color:var(--info);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg></div>
+                            <div class="activity-content"><div class="activity-title">Equipment availability pushed to <strong>ResearchHUB</strong></div><div class="activity-time">4 hours ago • 127 items</div></div>
+                        </div>
+                        <div class="activity">
+                            <div class="activity-icon" style="background:rgba(245,158,11,0.1);color:var(--warning);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+                            <div class="activity-content"><div class="activity-title">New collaboration request via <strong>ResearchHUB</strong></div><div class="activity-time">Yesterday • DEWA - Solar Technology</div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== ANALYTICS PAGE ==================== -->
+            <div class="page" id="page-analytics">
+                <div class="page-header">
+                    <div><h1 class="page-title">Analytics & Reports</h1><p class="page-subtitle">Business intelligence and reporting dashboard</p></div>
+                    <div class="btn-group">
+                        <button class="btn btn-secondary">AUTM Survey Export</button>
+                        <button class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Generate Report</button>
+                    </div>
+                </div>
+                <div class="stats">
+                    <div class="stat"><div class="stat-top"><div class="stat-icon primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M9 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg></div><span class="stat-trend up">↑ 23%</span></div><div class="stat-value">147</div><div class="stat-label">Disclosures YTD</div></div>
+                    <div class="stat"><div class="stat-top"><div class="stat-icon success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M20 6L9 17l-5-5"/></svg></div><span class="stat-trend up">↑ 15%</span></div><div class="stat-value">67%</div><div class="stat-label">Approval Rate</div></div>
+                    <div class="stat"><div class="stat-top"><div class="stat-icon info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><span class="stat-trend up">↓ 8%</span></div><div class="stat-value">14d</div><div class="stat-label">Avg. Review Time</div></div>
+                    <div class="stat"><div class="stat-top"><div class="stat-icon accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><span class="stat-trend up">↑ 42%</span></div><div class="stat-value">4.2M</div><div class="stat-label">Revenue (AED)</div></div>
+                </div>
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">Monthly Disclosure Trend</h3></div>
+                        <div class="card-body">
+                            <div class="chart-bars" style="height:180px;">
+                                <div style="text-align:center;"><div class="chart-bar" style="height:50px;background:var(--primary);"></div><div class="chart-bar-label">Jan</div></div>
+                                <div style="text-align:center;"><div class="chart-bar" style="height:70px;background:var(--primary);"></div><div class="chart-bar-label">Feb</div></div>
+                                <div style="text-align:center;"><div class="chart-bar" style="height:60px;background:var(--primary);"></div><div class="chart-bar-label">Mar</div></div>
+                                <div style="text-align:center;"><div class="chart-bar" style="height:90px;background:var(--primary);"></div><div class="chart-bar-label">Apr</div></div>
+                                <div style="text-align:center;"><div class="chart-bar" style="height:80px;background:var(--primary);"></div><div class="chart-bar-label">May</div></div>
+                                <div style="text-align:center;"><div class="chart-bar" style="height:100px;background:var(--primary);"></div><div class="chart-bar-label">Jun</div></div>
+                                <div style="text-align:center;"><div class="chart-bar" style="height:85px;background:var(--primary);"></div><div class="chart-bar-label">Jul</div></div>
+                                <div style="text-align:center;"><div class="chart-bar" style="height:95px;background:var(--primary);"></div><div class="chart-bar-label">Aug</div></div>
+                                <div style="text-align:center;"><div class="chart-bar" style="height:110px;background:var(--primary);"></div><div class="chart-bar-label">Sep</div></div>
+                                <div style="text-align:center;"><div class="chart-bar" style="height:120px;background:var(--primary);"></div><div class="chart-bar-label">Oct</div></div>
+                                <div style="text-align:center;"><div class="chart-bar" style="height:130px;background:var(--primary);"></div><div class="chart-bar-label">Nov</div></div>
+                                <div style="text-align:center;"><div class="chart-bar" style="height:150px;background:var(--primary-light);"></div><div class="chart-bar-label">Dec</div></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">Revenue by Quarter</h3></div>
+                        <div class="card-body">
+                            <div class="donut-container">
+                                <div class="donut"><div class="donut-center"><div class="donut-value">4.2M</div><div class="donut-label">AED</div></div></div>
+                                <div class="donut-legend">
+                                    <div class="legend-item"><div class="legend-dot" style="background:var(--primary);"></div><span>Q1 - AED 850K (20%)</span></div>
+                                    <div class="legend-item"><div class="legend-dot" style="background:var(--success);"></div><span>Q2 - AED 1.1M (26%)</span></div>
+                                    <div class="legend-item"><div class="legend-dot" style="background:var(--warning);"></div><span>Q3 - AED 1.05M (25%)</span></div>
+                                    <div class="legend-item"><div class="legend-dot" style="background:var(--info);"></div><span>Q4 - AED 1.2M (29%)</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid-3">
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">AUTM Survey Metrics</h3></div>
+                        <div class="card-body">
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                                <div style="padding:12px;background:var(--bg-primary);border-radius:8px;text-align:center;"><div style="font-size:18px;font-weight:700;font-family:'Space Mono';">147</div><div style="font-size:10px;color:var(--text-secondary);">Disclosures</div></div>
+                                <div style="padding:12px;background:var(--bg-primary);border-radius:8px;text-align:center;"><div style="font-size:18px;font-weight:700;font-family:'Space Mono';">89</div><div style="font-size:10px;color:var(--text-secondary);">Patents Filed</div></div>
+                                <div style="padding:12px;background:var(--bg-primary);border-radius:8px;text-align:center;"><div style="font-size:18px;font-weight:700;font-family:'Space Mono';">52</div><div style="font-size:10px;color:var(--text-secondary);">Patents Issued</div></div>
+                                <div style="padding:12px;background:var(--bg-primary);border-radius:8px;text-align:center;"><div style="font-size:18px;font-weight:700;font-family:'Space Mono';">34</div><div style="font-size:10px;color:var(--text-secondary);">Licenses</div></div>
+                                <div style="padding:12px;background:var(--bg-primary);border-radius:8px;text-align:center;"><div style="font-size:18px;font-weight:700;font-family:'Space Mono';">12</div><div style="font-size:10px;color:var(--text-secondary);">Startups</div></div>
+                                <div style="padding:12px;background:var(--bg-primary);border-radius:8px;text-align:center;"><div style="font-size:18px;font-weight:700;font-family:'Space Mono';color:var(--success);">4.2M</div><div style="font-size:10px;color:var(--text-secondary);">Gross Revenue</div></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">Top Departments</h3></div>
+                        <div class="card-body">
+                            <div style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:13px;"><span>Mechanical Engineering</span><span style="font-weight:600;">28</span></div><div class="progress"><div class="progress-fill primary" style="width:90%;"></div></div></div>
+                            <div style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:13px;"><span>Computer Science</span><span style="font-weight:600;">24</span></div><div class="progress"><div class="progress-fill info" style="width:77%;"></div></div></div>
+                            <div style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:13px;"><span>Chemical Engineering</span><span style="font-weight:600;">21</span></div><div class="progress"><div class="progress-fill success" style="width:68%;"></div></div></div>
+                            <div style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:13px;"><span>Electrical Engineering</span><span style="font-weight:600;">18</span></div><div class="progress"><div class="progress-fill warning" style="width:58%;"></div></div></div>
+                            <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:13px;"><span>Biomedical Engineering</span><span style="font-weight:600;">15</span></div><div class="progress"><div class="progress-fill purple" style="width:48%;"></div></div></div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">GCC Benchmark</h3></div>
+                        <div class="card-body">
+                            <div style="margin-bottom:14px;"><div style="font-size:12px;color:var(--text-secondary);margin-bottom:4px;">vs. GCC Universities Average</div><div style="display:flex;align-items:center;gap:8px;"><span style="font-weight:700;color:var(--success);">+23%</span><span style="font-size:12px;">Disclosure Rate</span></div></div>
+                            <div style="margin-bottom:14px;"><div style="display:flex;align-items:center;gap:8px;"><span style="font-weight:700;color:var(--success);">+15%</span><span style="font-size:12px;">License Income</span></div></div>
+                            <div style="margin-bottom:14px;"><div style="display:flex;align-items:center;gap:8px;"><span style="font-weight:700;color:var(--danger);">-8%</span><span style="font-size:12px;">Startup Formation</span></div></div>
+                            <div style="margin-bottom:14px;"><div style="display:flex;align-items:center;gap:8px;"><span style="font-weight:700;color:var(--success);">+31%</span><span style="font-size:12px;">Patent Filing Rate</span></div></div>
+                            <div style="padding-top:12px;border-top:1px solid var(--border);"><div style="font-size:11px;color:var(--text-secondary);">Benchmark: GCC Universities Average (2024)</div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== VISION 2030 PAGE ==================== -->
+            <div class="page" id="page-vision2030">
+                <div class="page-header">
+                    <div><h1 class="page-title">Vision 2030 Tracker</h1><p class="page-subtitle">Align portfolio with UAE national strategic priorities</p></div>
+                    <button class="btn btn-primary">Generate Report</button>
+                </div>
+                <div class="stats stats-5">
+                    <div class="kpi"><div class="kpi-icon" style="background:rgba(13,148,136,0.1);color:var(--primary);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><path d="M12 2v4"/><path d="m6.343 6.343 2.828 2.828"/><path d="M2 12h4"/></svg></div><div class="kpi-value" style="font-size:24px;color:var(--primary);">78%</div><div class="kpi-label">Overall Alignment</div><div class="kpi-target">Target: 85%</div></div>
+                    <div class="kpi"><div class="kpi-icon" style="background:rgba(245,158,11,0.1);color:var(--accent);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><div class="kpi-value" style="font-size:24px;">32</div><div class="kpi-label">Clean Energy</div><div class="kpi-target">Target: 40</div></div>
+                    <div class="kpi"><div class="kpi-icon" style="background:rgba(16,185,129,0.1);color:var(--success);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div><div class="kpi-value" style="font-size:24px;">18</div><div class="kpi-label">Healthcare</div><div class="kpi-target">Target: 25</div></div>
+                    <div class="kpi"><div class="kpi-icon" style="background:rgba(59,130,246,0.1);color:var(--info);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><path d="M12 2v4"/><path d="m17.657 6.343-2.828 2.828"/><path d="M18 12h4"/></svg></div><div class="kpi-value" style="font-size:24px;">24</div><div class="kpi-label">AI & Digital</div><div class="kpi-target">Target: 30</div></div>
+                    <div class="kpi"><div class="kpi-icon" style="background:rgba(30,41,59,0.1);color:#1E293B;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg></div><div class="kpi-value" style="font-size:24px;">8</div><div class="kpi-label">Space Tech</div><div class="kpi-target">Target: 15</div></div>
+                </div>
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">Priority Sector Performance</h3></div>
+                        <div class="card-body">
+                            <div style="margin-bottom:18px;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;"><span>Clean Energy</span><span style="font-weight:600;">32/40 (80%)</span></div><div class="progress" style="height:10px;"><div class="progress-fill success" style="width:80%;"></div></div></div>
+                            <div style="margin-bottom:18px;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;"><span>AI & Digital Economy</span><span style="font-weight:600;">24/30 (80%)</span></div><div class="progress" style="height:10px;"><div class="progress-fill info" style="width:80%;"></div></div></div>
+                            <div style="margin-bottom:18px;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;"><span>Healthcare & Biotech</span><span style="font-weight:600;">18/25 (72%)</span></div><div class="progress" style="height:10px;"><div class="progress-fill warning" style="width:72%;"></div></div></div>
+                            <div style="margin-bottom:18px;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;"><span>Space Technology</span><span style="font-weight:600;">8/15 (53%)</span></div><div class="progress" style="height:10px;"><div class="progress-fill danger" style="width:53%;"></div></div></div>
+                            <div><div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;"><span>Water & Sustainability</span><span style="font-weight:600;">12/15 (80%)</span></div><div class="progress" style="height:10px;"><div class="progress-fill primary" style="width:80%;"></div></div></div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">Impact Metrics</h3></div>
+                        <div class="card-body">
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                                <div style="text-align:center;padding:18px;background:var(--bg-primary);border-radius:10px;">
+                                    <div style="font-size:28px;font-weight:800;font-family:'Space Mono';color:var(--primary);">86</div>
+                                    <div style="font-size:12px;color:var(--text-secondary);">Jobs Created</div>
+                                </div>
+                                <div style="text-align:center;padding:18px;background:var(--bg-primary);border-radius:10px;">
+                                    <div style="font-size:28px;font-weight:800;font-family:'Space Mono';color:var(--success);">45M</div>
+                                    <div style="font-size:12px;color:var(--text-secondary);">Investment Attracted</div>
+                                </div>
+                                <div style="text-align:center;padding:18px;background:var(--bg-primary);border-radius:10px;">
+                                    <div style="font-size:28px;font-weight:800;font-family:'Space Mono';color:var(--accent);">12</div>
+                                    <div style="font-size:12px;color:var(--text-secondary);">Spinout Companies</div>
+                                </div>
+                                <div style="text-align:center;padding:18px;background:var(--bg-primary);border-radius:10px;">
+                                    <div style="font-size:28px;font-weight:800;font-family:'Space Mono';color:var(--info);">34</div>
+                                    <div style="font-size:12px;color:var(--text-secondary);">Active Licenses</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== SETTINGS PAGE ==================== -->
+            <div class="page" id="page-settings">
+                <div class="page-header">
+                    <div><h1 class="page-title">Settings</h1><p class="page-subtitle">Platform configuration and preferences</p></div>
+                </div>
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">Organization Settings</h3></div>
+                        <div class="card-body">
+                            <div class="form-group"><label class="form-label">Organization Name</label><input type="text" class="form-input" value="Khalifa University"></div>
+                            <div class="form-group"><label class="form-label">TTO Name</label><input type="text" class="form-input" value="Technology Transfer Office"></div>
+                            <div class="form-group"><label class="form-label">Primary Contact Email</label><input type="email" class="form-input" value="tto@ku.ac.ae"></div>
+                            <button class="btn btn-primary">Save Changes</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">Royalty Distribution Policy</h3></div>
+                        <div class="card-body">
+                            <div class="form-group"><label class="form-label">Inventor Share (%)</label><input type="number" class="form-input" value="40"></div>
+                            <div class="form-group"><label class="form-label">Department Share (%)</label><input type="number" class="form-input" value="30"></div>
+                            <div class="form-group"><label class="form-label">University Share (%)</label><input type="number" class="form-input" value="30"></div>
+                            <button class="btn btn-primary">Update Policy</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">Integration Settings</h3></div>
+                        <div class="card-body">
+                            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);"><div><div style="font-weight:600;font-size:13px;">ATRC / UAE Research Map</div><div style="font-size:11px;color:var(--text-secondary);">Sync researcher and equipment data</div></div><span class="badge active">Connected</span></div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);"><div><div style="font-weight:600;font-size:13px;">DocuSign</div><div style="font-size:11px;color:var(--text-secondary);">Electronic signature for agreements</div></div><span class="badge active">Connected</span></div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;"><div><div style="font-weight:600;font-size:13px;">Patent Office APIs</div><div style="font-size:11px;color:var(--text-secondary);">USPTO, EPO, GCC Patent Office</div></div><span class="badge pending">Configure</span></div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">Notification Preferences</h3></div>
+                        <div class="card-body">
+                            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);"><div><div style="font-weight:600;font-size:13px;">Patent Renewal Reminders</div><div style="font-size:11px;color:var(--text-secondary);">30, 14, 7 days before due date</div></div><span style="color:var(--success);font-weight:600;">✓ Enabled</span></div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);"><div><div style="font-weight:600;font-size:13px;">Agreement Expiry Alerts</div><div style="font-size:11px;color:var(--text-secondary);">60, 30, 14 days before expiry</div></div><span style="color:var(--success);font-weight:600;">✓ Enabled</span></div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;"><div><div style="font-weight:600;font-size:13px;">New Disclosure Notifications</div><div style="font-size:11px;color:var(--text-secondary);">Email when new disclosure submitted</div></div><span style="color:var(--success);font-weight:600;">✓ Enabled</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Navigation
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const page = this.dataset.page;
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                this.classList.add('active');
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                document.getElementById('page-' + page).classList.add('active');
+                document.getElementById('page-title').textContent = this.textContent.trim().replace(/\d+/g, '').trim();
+            });
+        });
+
+        // Tab clicks
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                this.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
